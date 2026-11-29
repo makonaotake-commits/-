@@ -42,9 +42,9 @@
  {
   "id": "lookup",
   "pose": "room/cat_lookup",
-  "x": 232,
+  "x": 223,
   "y": 200,
-  "scale": 0.8,
+  "scale": 0.75,
   "label": "すわって棚を見上げる"
  }
 ]

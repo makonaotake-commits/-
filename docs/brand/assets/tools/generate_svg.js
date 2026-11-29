@@ -266,7 +266,7 @@ const DAILY_SPOTS=[
  {id:"groom",pose:"room/cat_groom",x:72,y:194,scale:1.0,label:"寝床で毛づくろい"},
  {id:"stretch",pose:"poses/pose_stretch",x:72,y:196,scale:0.85,label:"寝床でのびをする"},
  {id:"shelf",pose:"poses/pose_loaf",x:292,y:96,scale:0.6,label:"棚の上で香箱すわり"},
- {id:"lookup",pose:"room/cat_lookup",x:232,y:200,scale:0.8,label:"すわって棚を見上げる"},
+ {id:"lookup",pose:"room/cat_lookup",x:223,y:200,scale:0.75,label:"すわって棚を見上げる"},
 ];
 const GUIDE=c=>`<path d="M2 40 H20 M26 40 H62" ${A(c)}/>${tail(c,"M44 39 C54 38 56 30 52 26")}${catHead(c,{cx:30,cy:40,r:14,half:true})}<path d="M19 40 q3 -4 6 0 M35 40 q3 -4 6 0" ${A(c)}/>`;
 // ---- 体験の見本用の素材（2026-11-23、ユーザーの選択「猫の部屋／カード／絵日記／話しかける猫／なでると反応」）----
