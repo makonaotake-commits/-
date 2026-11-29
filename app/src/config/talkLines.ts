@@ -12,7 +12,7 @@ export const TALK_QUESTIONS = [
   { key: 'energy', text: 'きょうの様子は、いつもとくらべて、どうだった？' },
 ] as const;
 
-/** 質問をやめるボタン（どの質問でも同じ） */
-export const TALK_LATER = 'あとで';
+/** 次の質問へ進むボタン（どの質問でも同じ） */
+export const TALK_LATER = 'とばす'; // 次の質問へ進む（ロシアン EX10-1）
 /** 会話を閉じるボタン */
 export const TALK_CLOSE = 'きょうはここまで';

@@ -89,7 +89,7 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
             onChange={(v) => v && set({ homeEntry: v })}
           />
         </Field>
-        <Field label="案内役の猫の質問" more="猫の部屋の下で、案内役の猫が体調の項目をひとつずつたずねます。「あとで」「きょうはここまで」でいつでも閉じられます。">
+        <Field label="案内役の猫の質問" more="猫の部屋の下で、案内役の猫が体調の項目をひとつずつたずねます。「とばす」で次の質問へ、「きょうはここまで」で閉じられます。">
           <Choice
             options={[
               { v: 'on', label: 'オン' },
