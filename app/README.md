@@ -40,7 +40,9 @@ React Native ＋ Expo（TypeScript）。今は「タップできる試作」の�
 | @react-native-async-storage/async-storage | 端末内への保存 | なし |
 | expo-dev-client | 開発用ビルド（実機の確認用。製品版の動きには関わらない） | なし |
 | expo-notifications | リマインダーのローカル通知（端末の中だけで予約。プッシュ配信サービスは使わない） | なし |
-| react-native-svg | 体重グラフ | なし |
+| react-native-svg | 体重グラフ・線画 | なし |
+| expo-haptics | 猫をなでたときの弱い振動（設定でオン・初期値オフ） | なし |
+| expo-audio | 記録したときの鈴の音（自作の音。設定でオン・初期値オフ。マイクは使わない） | なし |
 | react-native-safe-area-context / expo-status-bar | 画面の端の調整 | なし |
 | expo-font ＋ @expo-google-fonts/zen-maru-gothic・biz-udpgothic | フォントをアプリに同梱（OFL 1.1）。Web 版は `scripts/web-fonts.py` で文字を絞ってページに埋め込む | なし（外部から読み込まない） |
 
@@ -62,6 +64,13 @@ React Native ＋ Expo（TypeScript）。今は「タップできる試作」の�
 - フォントはアプリに同梱し、Google Fonts からは読み込まない（対応済み。Web 版もページに埋め込み）。
 - リマインダーなどの通知は、端末内のローカル通知で出す。外部のプッシュ配信サービスは使わない。
 - 分析 SDK・クラッシュ報告・Expo の更新配信を使う場合は、この一覧に追加して、ロシアンの確認を通す。
+
+## 権限の確認（NFR-PRV-19。2026-11-29、`expo prebuild` の結果で確認）
+- Android（AndroidManifest.xml に残る権限）：INTERNET・POST_NOTIFICATIONS・RECEIVE_BOOT_COMPLETED・VIBRATE（なでたときの振動）・MODIFY_AUDIO_SETTINGS（鈴の音。expo-audio）だけ。
+- 止めている権限（`app.json` の blockedPermissions）：カメラ・マイク（RECORD_AUDIO）・位置情報・写真と動画（READ_MEDIA_IMAGES・READ_MEDIA_VIDEO・READ_MEDIA_VISUAL_USER_SELECTED）・端末の保存領域（READ/WRITE_EXTERNAL_STORAGE）・ほかのアプリの上に重ねる表示（SYSTEM_ALERT_WINDOW）。
+- iOS（Info.plist の使用目的の説明）：カメラ・写真・マイクはなし。NSLocalNetworkUsageDescription は開発用ビルド（expo-dev-client）が入れるもの。製品版のビルドで消えるかは、EAS で作ったときに確かめる（**未確認**）。
+- expo-audio は、マイク・バックグラウンド再生を使わない設定（app.json の plugins）。
+- 第2弾で写真（F-46）・声（F-43）を入れるときに、ロシアンの確認を通してから外す。
 
 ## 製品版の前に外すもの
 - 「サンプルの記録を入れる」ボタン（実在の製品名を使っているため）。ストア画像・Instagram・LP に使う画面では「お薬A」のような架空の名前にする。
