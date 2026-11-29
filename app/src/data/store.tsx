@@ -140,6 +140,8 @@ export type Settings = {
   soundHaptics: boolean;
   /** 体調の記録の入り口（F-39）：猫の部屋 か 3枚のカード。演出を控えめにする がオンなら、いつもカード */
   homeEntry: 'room' | 'cards';
+  /** 案内役の猫の質問（F-42 会話・小さく）。部屋が出ているときだけ */
+  talk: boolean;
   /** 案内役の毛色。初期値「しろ」 */
   guideFur: FurColor;
   /** 文字サイズ（F-11） */
@@ -167,6 +169,7 @@ export const DEFAULT_SETTINGS: Settings = {
   calmMotion: false,
   soundHaptics: false,
   homeEntry: 'room',
+  talk: true,
   guideFur: 'white',
   textSize: 'normal',
   quietHours: { enabled: false, start: '22:00', end: '07:00' },

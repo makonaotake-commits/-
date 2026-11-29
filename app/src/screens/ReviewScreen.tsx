@@ -122,6 +122,7 @@ export function ReviewScreen({ go }: { go: (r: Route) => void }) {
 
   return (
     <Screen title="振り返り">
+      <Button kind="quiet" label="絵日記をひらく ›" onPress={() => go({ name: 'diary' })} style={{ alignSelf: 'flex-start', marginBottom: 8 }} />
       <CatSwitcher />
       <Card style={{ marginTop: 12 }}>
         <T bold style={{ textAlign: 'center' }}>

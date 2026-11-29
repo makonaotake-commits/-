@@ -89,6 +89,16 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
             onChange={(v) => v && set({ homeEntry: v })}
           />
         </Field>
+        <Field label="案内役の猫の質問" more="猫の部屋の下で、案内役の猫が体調の項目をひとつずつたずねます。「あとで」「きょうはここまで」でいつでも閉じられます。">
+          <Choice
+            options={[
+              { v: 'on', label: 'オン' },
+              { v: 'off', label: 'オフ' },
+            ]}
+            value={st.talk ? 'on' : 'off'}
+            onChange={(v) => v && set({ talk: v === 'on' })}
+          />
+        </Field>
         <Field label="鈴の音と振動" more="記録したときに小さな鈴の音、猫をなでたときに弱い振動。端末の消音・マナーモードに従い、夜（22時〜7時）は鳴らしません。演出を控えめにするがオンのときも、鳴らしません。">
           <Choice
             options={[

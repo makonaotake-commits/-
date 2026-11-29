@@ -4,6 +4,7 @@ import { Icon, IconName } from '../components/Icons';
 import { fonts } from '../config/theme';
 import { useColors, useQuiet, useSizes } from '../config/useTheme';
 import { RoomScene } from '../components/RoomScene';
+import { TalkCard } from '../components/TalkCard';
 import { bell } from '../feel/feedback';
 import { HomeScene } from '../components/HomeScene';
 import { NoticeLine } from '../components/NoticeLine';
@@ -151,6 +152,10 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
       ) : (
         <HomeScene paused={!!cat?.paused} />
       )}
+      {/* 会話（F-42・小さく）：部屋が出ているときだけ。設定でオフにできる */}
+      {cat && !quiet && !isPaused(cat) && !cat.archived && data.settings.homeEntry === 'room' && data.settings.talk ? (
+        <TalkCard key={'t' + cat.id} catId={cat.id} onSaved={() => bell({ enabled: data.settings.soundHaptics, quiet })} />
+      ) : null}
       {/* 何をするアプリかを1行で */}
       <T sub style={{ textAlign: 'center', marginTop: -4, marginBottom: 16 }}>腎臓病の猫との毎日を、ゆっくり記録する。</T>
 

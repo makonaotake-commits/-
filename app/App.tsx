@@ -24,10 +24,11 @@ import { ArchivedCatsScreen, CatProfileScreen } from './src/screens/CatProfileSc
 import { ExportScreen } from './src/screens/ExportScreen';
 import { NoticesScreen } from './src/screens/NoticesScreen';
 import { ReviewScreen } from './src/screens/ReviewScreen';
+import { DiaryScreen } from './src/screens/DiaryScreen';
 
 type Tab = 'home' | 'review' | 'report' | 'settings';
 export type Route = {
-  name: Tab | 'condition' | 'fluid' | 'meds' | 'medSettings' | 'catProfile' | 'archivedCats' | 'export' | 'catReport' | 'notices';
+  name: Tab | 'condition' | 'fluid' | 'meds' | 'medSettings' | 'catProfile' | 'archivedCats' | 'export' | 'catReport' | 'notices' | 'diary';
   /** 猫・記録の id */
   id?: string;
   /** 日付（YYYY-MM-DD） */
@@ -142,6 +143,9 @@ function Main() {
       break;
     case 'catReport':
       screen = <ReportScreen catId={route.id} onBack={() => back()} />;
+      break;
+    case 'diary':
+      screen = <DiaryScreen back={() => back()} />;
       break;
     case 'notices':
       screen = <NoticesScreen back={() => back()} />;

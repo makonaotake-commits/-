@@ -36,6 +36,7 @@ function Bubble({ label, selected, copied, onPress, a11y, size, flex }: { label:
 export function QuestionTitle({ icon, title, copied }: { icon?: IconName; title: string; copied?: boolean }) {
   const c = useColors();
   const z = useSizes();
+  if (!title && !icon) return null; // 会話（F-42）では、質問の文を吹き出しに出すので見出しを出さない
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
       {icon ? <Icon name={icon} size={28} /> : null}
