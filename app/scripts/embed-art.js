@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const SRC = path.join(__dirname, '..', '..', 'docs', 'brand', 'assets', 'svg');
-const KINDS = ['guide', 'poses', 'seasons', 'daypart'];
+const KINDS = ['guide', 'poses', 'seasons', 'daypart', 'room', 'diary'];
 const out = {};
 for (const scheme of ['light', 'dark']) {
   out[scheme] = {};

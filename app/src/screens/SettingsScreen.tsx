@@ -79,6 +79,26 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
             onChange={(v) => v && set({ calmMotion: v === 'on' })}
           />
         </Field>
+        <Field label="体調の記録の入り口" more="「猫の部屋」は、ホームの部屋の器・水飲み・トイレ・猫をさわって記録します。「カード」は、今までの3枚のカードで記録します。演出を控えめにするがオンのときは、いつもカードになります。">
+          <Choice
+            options={[
+              { v: 'room', label: '猫の部屋' },
+              { v: 'cards', label: 'カード' },
+            ]}
+            value={st.homeEntry}
+            onChange={(v) => v && set({ homeEntry: v })}
+          />
+        </Field>
+        <Field label="鈴の音と振動" more="記録したときに小さな鈴の音、猫をなでたときに弱い振動。端末の消音・マナーモードに従い、夜（22時〜7時）は鳴らしません。演出を控えめにするがオンのときも、鳴らしません。">
+          <Choice
+            options={[
+              { v: 'off', label: 'オフ' },
+              { v: 'on', label: 'オン' },
+            ]}
+            value={st.soundHaptics ? 'on' : 'off'}
+            onChange={(v) => v && set({ soundHaptics: v === 'on' })}
+          />
+        </Field>
         <Field label="案内役の猫の毛色" more="いつでも変えられます。初期値は「しろ」です。">
           <View style={{ flexDirection: 'row', marginBottom: 8 }}>
             <Art name="guide_peek" width={96} fur={st.guideFur} />

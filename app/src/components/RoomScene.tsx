@@ -1,0 +1,211 @@
+// 猫の部屋（F-39・F-44・F-45）。ペルシャの部品（viewBox 0 0 360 240）を重ねて組み立てる。
+// 器・水飲み・トイレ・猫をさわると、その項目の答えが下から出る。補液・お薬・体重は今のボタンのまま（Q-42）。
+// 守ること（docs/requirements/08_experience_draft.md）：
+// - 部屋・猫の姿や居場所は、時間帯・季節・日付・ランダム・飼い主さんの操作だけで決める。記録の中身・有無では変えない（EX-1・EX-2）
+// - なでたときの反応はいつも同じ（目を細める・しっぽを1回ゆらす・弱い振動）。なでた回数で強くしない（A-3）
+// - 天気は季節に合わせたランダム。端末の天気・位置情報は使わない（E-2）
+// - 器では食べる・飲む姿にせず、器の後ろにすわる（E-3）
+// - 演出を控えめにする・OS の動きを減らす設定・お休み中／一覧から外した猫では、この部屋を出さない（ホームが静かな絵と3枚カードになる。EX-4・EX-5）
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, PanResponder, Pressable, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+import { artViewBox, artXml } from '../art/Art';
+import { useColors, useScheme } from '../config/useTheme';
+import { purr } from '../feel/feedback';
+import type { FurColor } from '../data/store';
+import { AnswerSheet, SheetKind } from './AnswerSheet';
+import { T } from './ui';
+
+type SpotKey = 'bed' | 'window' | 'appetite' | 'water' | 'toilet';
+// 場所の点（docs/brand/experience_assets.md）。しぐさの地面の中央（60,80）をこの点に合わせる（倍率 1.0）
+const SPOTS: Record<SpotKey, { x: number; y: number; pose: string }> = {
+  bed: { x: 72, y: 196, pose: 'cat_bed' },
+  window: { x: 72, y: 192, pose: 'pose_window' },
+  appetite: { x: 153, y: 196, pose: 'pose_sit' },
+  water: { x: 199, y: 196, pose: 'pose_sit' },
+  toilet: { x: 292, y: 194, pose: 'pose_sit' },
+};
+const WALK = ['cat_walk', 'cat_walk2', 'cat_walk3', 'cat_walk2'];
+
+function dayNumber(d: Date) {
+  return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+}
+function seasonKey(m: number) {
+  return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
+}
+function windowArt(h: number) {
+  return h >= 5 && h < 10 ? 'window_morning' : h >= 10 && h < 16 ? 'window_noon' : h >= 16 && h < 19 ? 'window_evening' : 'window_night';
+}
+const WEATHER: Record<string, (string | null)[]> = {
+  spring: [null, null, 'weather_cloudy', 'weather_rain'],
+  summer: [null, null, null, 'weather_cloudy', 'weather_rain'],
+  autumn: [null, null, 'weather_cloudy', 'weather_rain'],
+  winter: [null, 'weather_cloudy', 'weather_snow'],
+};
+function pick<T>(list: T[], seed: number) {
+  return list[((seed * 9301 + 49297) % 233280) % list.length];
+}
+
+/** しっぽ（#tail）を、付け根を軸に回した SVG にする */
+function rotateTail(xml: string, deg: number) {
+  if (!deg) return xml;
+  const m = /<g id="tail"><path d="M\s*([\d.]+)[ ,]([\d.]+)/.exec(xml);
+  if (!m) return xml;
+  return xml.replace('<g id="tail">', `<g id="tail" transform="rotate(${deg} ${m[1]} ${m[2]})">`);
+}
+
+export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: { catId: string; catName: string; fur: FurColor; onOpenCards: () => void; onSaved: () => void; feel: boolean }) {
+  const c = useColors();
+  const dark = useScheme() === 'dark';
+  const [w, setW] = useState(0);
+  const k = w / 360;
+  const now = new Date();
+  const day = dayNumber(now);
+  const season = seasonKey(now.getMonth() + 1);
+  const weather = pick(WEATHER[season], day + 1);
+  const idle: SpotKey = pick<SpotKey>(['bed', 'window'], day + 2);
+
+  const [spot, setSpot] = useState<SpotKey>(idle);
+  const [pose, setPose] = useState(SPOTS[idle].pose);
+  const [flip, setFlip] = useState(false);
+  const [squint, setSquint] = useState(false);
+  const [tail, setTail] = useState(0);
+  const [sheet, setSheet] = useState<SheetKind>();
+  const [done, setDone] = useState(false);
+  const pos = useRef(new Animated.ValueXY({ x: SPOTS[idle].x, y: SPOTS[idle].y })).current;
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (f: () => void, ms: number) => timers.current.push(setTimeout(f, ms));
+
+  const walkTo = (key: SpotKey) => {
+    if (key === spot) return;
+    const t = SPOTS[key];
+    const from = SPOTS[spot];
+    setSpot(key);
+    setFlip(t.x < from.x);
+    let i = 0;
+    setPose(WALK[0]);
+    const iv = setInterval(() => {
+      i = (i + 1) % WALK.length;
+      setPose(WALK[i]);
+    }, 250);
+    Animated.timing(pos, { toValue: { x: t.x, y: t.y }, duration: 1800, easing: Easing.inOut(Easing.quad), useNativeDriver: false }).start(() => {
+      clearInterval(iv);
+      setFlip(false);
+      setPose(t.pose);
+    });
+  };
+
+  // なでる：指でこすると、いつも同じ穏やかな反応
+  const petting = useRef(false);
+  const petStart = () => {
+    if (petting.current) return;
+    petting.current = true;
+    setSquint(true);
+    setTail(-9);
+    later(() => setTail(4), 700);
+    later(() => setTail(0), 1400);
+    purr({ enabled: feel, quiet: false });
+  };
+  const petEnd = () => {
+    if (!petting.current) return;
+    petting.current = false;
+    later(() => setSquint(false), 900);
+  };
+  const dist = useRef(0);
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderGrant: () => {
+          dist.current = 0;
+        },
+        onPanResponderMove: (_e, g) => {
+          dist.current = Math.abs(g.dx) + Math.abs(g.dy);
+          if (dist.current > 24) petStart();
+        },
+        onPanResponderRelease: () => {
+          if (petting.current) petEnd();
+          else setSheet('energy');
+        },
+        onPanResponderTerminate: () => petEnd(),
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [feel],
+  );
+
+  const open = (kind: SheetKind, where?: SpotKey) => {
+    if (where) walkTo(where);
+    setSheet(kind);
+  };
+  const saved = () => {
+    onSaved();
+    setDone(true);
+    setSquint(true);
+    later(() => setSquint(false), 1500);
+    later(() => setDone(false), 2500);
+  };
+
+  const layer = (name: string) => <SvgXml key={name} xml={artXml(name, { dark })} width={w} height={240 * k} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none" />;
+  const [vx, vy, vw, vh] = artViewBox(pose);
+  const catXml = rotateTail(artXml(pose, { dark, fur, squint }), tail);
+  const seasonVb = artViewBox('season_' + season);
+  // 押せる範囲（部屋の座標）
+  const hit = (x: number, y: number, ww: number, hh: number) => ({ position: 'absolute' as const, left: x * k, top: y * k, width: ww * k, height: hh * k, borderRadius: 12 });
+  const catLeft = Animated.multiply(Animated.add(pos.x, -40), k);
+  const catTop = Animated.multiply(Animated.add(pos.y, -62), k);
+
+  return (
+    <View style={{ marginBottom: 12 }}>
+      <View
+        onLayout={(e) => setW(e.nativeEvent.layout.width)}
+        style={{ width: '100%', aspectRatio: 3 / 2, borderRadius: 24, backgroundColor: dark ? '#262019' : '#F6EEDF', borderWidth: 2, borderColor: c.border, overflow: 'hidden' }}
+      >
+        {w > 0 ? (
+          <>
+            {layer(windowArt(now.getHours()))}
+            {weather ? layer(weather) : null}
+            {layer('shelf')}
+            {layer('wall_picture')}
+            <SvgXml xml={artXml('season_' + season, { dark })} width={30 * k} height={(30 * k * seasonVb[3]) / seasonVb[2]} style={{ position: 'absolute', left: 138 * k, top: 108 * k }} pointerEvents="none" />
+            {layer('floor')}
+            {layer('bed')}
+            {layer('toilet_back')}
+            <Animated.View pointerEvents="none" style={{ position: 'absolute', left: Animated.multiply(Animated.add(pos.x, vx - 60), k), top: Animated.multiply(Animated.add(pos.y, vy - 80), k), width: vw * k, height: vh * k, transform: [{ scaleX: flip ? -1 : 1 }] }}>
+              <SvgXml xml={catXml} width={vw * k} height={vh * k} />
+            </Animated.View>
+            {layer('bowl_food')}
+            {layer('bowl_water')}
+            {layer('toilet_front')}
+            {/* 押せる範囲。読み上げでは、この順に「部屋の物」として読む */}
+            <Pressable accessibilityRole="button" accessibilityLabel="ごはんの器（食べた量）" onPress={() => open('appetite', 'appetite')} style={hit(128, 170, 50, 40)} />
+            <Pressable accessibilityRole="button" accessibilityLabel="水飲み（お水）" onPress={() => open('water', 'water')} style={hit(178, 170, 46, 40)} />
+            <Pressable accessibilityRole="button" accessibilityLabel="トイレ（おしっこ・うんち）" onPress={() => open('toilet', 'toilet')} style={hit(240, 160, 106, 48)} />
+            <Pressable accessibilityRole="button" accessibilityLabel="窓" onPress={() => walkTo('window')} style={hit(40, 24, 98, 100)} />
+            <Pressable accessibilityRole="button" accessibilityLabel="寝床" onPress={() => walkTo('bed')} style={hit(22, 176, 98, 32)} />
+            <Animated.View
+              {...pan.panHandlers}
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={`${catName}（元気さ）。なでることもできます`}
+              onAccessibilityTap={() => setSheet('energy')}
+              style={{ position: 'absolute', left: catLeft, top: catTop, width: 80 * k, height: 64 * k }}
+            />
+          </>
+        ) : null}
+      </View>
+      <T small sub style={{ textAlign: 'center', marginTop: 6, minHeight: 22 }}>{done ? '記録しました' : ' '}</T>
+      <AnswerSheet
+        kind={sheet}
+        catId={catId}
+        onClose={() => setSheet(undefined)}
+        onSaved={saved}
+        onOpenCards={() => {
+          setSheet(undefined);
+          onOpenCards();
+        }}
+      />
+    </View>
+  );
+}

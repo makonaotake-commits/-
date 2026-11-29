@@ -5,6 +5,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { T } from './src/components/ui';
 import { Icon, IconName } from './src/components/Icons';
 import { useAppFonts } from './src/config/loadFonts';
+import { bell } from './src/feel/feedback';
 import { fonts } from './src/config/theme';
 import { useColors, useQuiet, useScheme, useSizes } from './src/config/useTheme';
 import { StoreProvider, useStore } from './src/data/store';
@@ -101,6 +102,7 @@ function Main() {
   };
 
   useEffect(() => {
+    if (toast === '記録しました') bell({ enabled: data.settings.soundHaptics, quiet });
     if (!toast) return;
     const id = setTimeout(() => setToast(undefined), 4000);
     return () => clearTimeout(id);

@@ -15,45 +15,7 @@ import { ConditionRecord, newId, nowParts, shortDate, useStore } from '../data/s
 const CARDS = ['ごはん・元気', 'トイレ', '体重・メモ'];
 const CARD_ICONS: IconName[] = ['bowl', 'pee', 'scale'];
 
-// 選択肢の絵（量・しぐさを形で見せる。良し悪しの色は付けない）
-// 答えの絵はペルシャの清書（ロシアン OK 4d7b192）。お水はしずくの「数」（大きさだと「大きいほどよい」と読まれやすい）。絵の下の言葉と「いつもとくらべて」は必ず残す。
-// 食欲は「食べた量」＝ひと口の山の数。器の残りの絵にはしない（空の器が「全部食べた」と読まれるため。ロシアン T-3）
-const PIC_APPETITE = {
-  none: <AnswerArt kind="food" level={0} />,
-  less: <AnswerArt kind="food" level={1} />,
-  usual: <AnswerArt kind="food" level={2} />,
-  more: <AnswerArt kind="food" level={3} />,
-};
-const PIC_WATER = {
-  less: <AnswerArt kind="water" level={1} />,
-  usual: <AnswerArt kind="water" level={2} />,
-  more: <AnswerArt kind="water" level={3} />,
-};
-const picEnergy = (fur: FurColor) => ({
-  less: <Art name="pose_loaf" width={84} fur={fur} />,
-  usual: <Art name="pose_sit" width={84} fur={fur} />,
-  more: <Art name="pose_stretch" width={84} fur={fur} />,
-});
-const PIC_CLUMP = {
-  small: <ClumpDot r={4} />,
-  usual: <ClumpDot r={7} />,
-  large: <ClumpDot r={10} />,
-};
-function ClumpDot({ r }: { r: number }) {
-  const c = useColors();
-  return (
-    <Svg width={40} height={40} viewBox="0 0 24 24">
-      <Circle cx={12} cy={12} r={r} fill={c.primaryTint} stroke={c.text} strokeWidth={1.8} />
-    </Svg>
-  );
-}
-
-// 丸の下に出す短い言葉（質問に「いつもとくらべて」を入れたので短くできる。記録とレポートの言葉は変えない）
-const SHORT_APPETITE: Record<string, string> = { none: '食べなかった', less: '少ない', usual: 'いつもくらい', more: '多い' };
-const SHORT_ENERGY: Record<string, string> = { less: '静か', usual: 'いつもくらい', more: '活発' };
-function short<V extends string>(opts: readonly { v: V; label: string }[], map: Record<string, string>) {
-  return opts.map((o) => ({ v: o.v, label: map[o.v] ?? o.label }));
-}
+import { PIC_APPETITE, PIC_CLUMP, PIC_WATER, picEnergy, SHORT_APPETITE, SHORT_ENERGY, short } from '../components/answerPictures';
 
 const COPY_FIELDS = ['appetite', 'water', 'waterMl', 'urineCount', 'urineClump', 'vomitCount', 'stoolCount', 'stoolState', 'energy', 'weightKg'] as const;
 type CopyField = (typeof COPY_FIELDS)[number];

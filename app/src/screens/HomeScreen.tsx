@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon, IconName } from '../components/Icons';
 import { fonts } from '../config/theme';
-import { useColors, useSizes } from '../config/useTheme';
+import { useColors, useQuiet, useSizes } from '../config/useTheme';
+import { RoomScene } from '../components/RoomScene';
+import { bell } from '../feel/feedback';
 import { HomeScene } from '../components/HomeScene';
 import { NoticeLine } from '../components/NoticeLine';
 import { ConfirmBox, Screen } from '../components/Screen';
 import { Button, Card, CatSwitcher, Field, H, Input, Note, T, useCurrentCat } from '../components/ui';
 import { FLUID_STATE, labelOf, MED_RESULT, TEXT } from '../config/labels';
-import { Cat, isReminderDay, newId, nowParts, sampleData, shortDate, useStore } from '../data/store';
+import { Cat, isPaused, isReminderDay, newId, nowParts, sampleData, shortDate, useStore } from '../data/store';
 import type { Route } from '../../App';
 
 export function HomeScreen({ go }: { go: (r: Route) => void }) {
@@ -27,6 +29,7 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
   const today = `${d.getMonth() + 1}月${d.getDate()}日（${['日', '月', '火', '水', '木', '金', '土'][d.getDay()]}）`;
   const c = useColors();
   const z = useSizes();
+  const quiet = useQuiet();
 
   const addCat = () => {
     const n = name.trim();
@@ -133,7 +136,21 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
         <ConfirmCard3 key={c.id} cat={c} onResume={() => patchCat(c.id, { paused: undefined })} onKeep={() => patchCat(c.id, { paused: { ...c.paused!, until: undefined, askedAfterEnd: true } })} onArchive={() => patchCat(c.id, { archived: true })} />
       ))}
 
-      <HomeScene paused={!!cat?.paused} />
+      {/* 体調の記録の入り口（F-39）：猫の部屋。演出を控えめにする・OS の動きを減らす設定・お休み中の猫・設定で「カード」を選んだときは、
+          今までの静かな絵1枚と3枚カード（体調のボタン）だけにする（EX-4・EX-5） */}
+      {cat && !quiet && !isPaused(cat) && !cat.archived && data.settings.homeEntry === 'room' ? (
+        <RoomScene
+          key={cat.id}
+          catId={cat.id}
+          catName={`${cat.name}ちゃん`}
+          fur={data.settings.guideFur}
+          feel={data.settings.soundHaptics}
+          onOpenCards={() => go({ name: 'condition' })}
+          onSaved={() => bell({ enabled: data.settings.soundHaptics, quiet })}
+        />
+      ) : (
+        <HomeScene paused={!!cat?.paused} />
+      )}
       {/* 何をするアプリかを1行で */}
       <T sub style={{ textAlign: 'center', marginTop: -4, marginBottom: 16 }}>腎臓病の猫との毎日を、ゆっくり記録する。</T>
 

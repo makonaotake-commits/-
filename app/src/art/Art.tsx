@@ -38,12 +38,26 @@ export function Art({ name, width, fur = 'white', squint = false, part = 'all' }
   const dark = useScheme() === 'dark';
   // 毛色はペルシャの素材で描き分け済み（しろは接尾辞なし、ほかは _tabby など）。案内役としぐさだけにある
   const set = ART[dark ? 'dark' : 'light'] as Record<string, string>;
-  const furName = fur !== 'white' && (name.startsWith('guide_') || name.startsWith('pose_')) ? `${name}_${fur}` : name;
-  const raw = set[furName] ?? set[name];
+  const raw = pickXml(set, name, fur);
   const vb = /viewBox="([\d.\s-]+)"/.exec(raw)?.[1].split(/\s+/).map(Number) ?? [0, 0, 1, 1];
   const height = (width * vb[3]) / vb[2];
   const xml = transform(raw, { squint, part });
   return <SvgXml xml={xml} width={width} height={height} />;
+}
+
+/** 毛色の素材があればそれを使う（しろは接尾辞なし、ほかは _tabby など。猫が入る絵だけにある） */
+function pickXml(set: Record<string, string>, name: string, fur: FurColor) {
+  return (fur !== 'white' ? set[`${name}_${fur}`] : undefined) ?? set[name];
+}
+
+/** 部屋の組み立て用：素材の SVG 文字列（明暗・毛色・目を細める を反映） */
+export function artXml(name: string, opts: { dark: boolean; fur?: FurColor; squint?: boolean }) {
+  const set = ART[opts.dark ? 'dark' : 'light'] as Record<string, string>;
+  return transform(pickXml(set, name, opts.fur ?? 'white'), { squint: !!opts.squint, part: 'all' });
+}
+
+export function artViewBox(name: string) {
+  return /viewBox="([\d.\s-]+)"/.exec((ART.light as Record<string, string>)[name])?.[1].split(/\s+/).map(Number) ?? [0, 0, 1, 1];
 }
 
 export function artSize(name: ArtName, width: number) {

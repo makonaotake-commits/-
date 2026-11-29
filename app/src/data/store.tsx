@@ -136,6 +136,10 @@ export type Settings = {
   appearance: 'system' | 'light' | 'dark';
   /** 演出を控えめにする（動きを止め、静かな絵だけにする） */
   calmMotion: boolean;
+  /** 鈴の音と振動（F-44・F-47）。初期値オフ。端末の消音・夜間（22時〜7時）・演出を控えめにする に従う */
+  soundHaptics: boolean;
+  /** 体調の記録の入り口（F-39）：猫の部屋 か 3枚のカード。演出を控えめにする がオンなら、いつもカード */
+  homeEntry: 'room' | 'cards';
   /** 案内役の毛色。初期値「しろ」 */
   guideFur: FurColor;
   /** 文字サイズ（F-11） */
@@ -161,6 +165,8 @@ export type Settings = {
 export const DEFAULT_SETTINGS: Settings = {
   appearance: 'system',
   calmMotion: false,
+  soundHaptics: false,
+  homeEntry: 'room',
   guideFur: 'white',
   textSize: 'normal',
   quietHours: { enabled: false, start: '22:00', end: '07:00' },
