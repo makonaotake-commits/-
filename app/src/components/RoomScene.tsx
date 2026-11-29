@@ -25,7 +25,7 @@ const SPOTS: Record<SpotKey, { x: number; y: number; pose: string; s: number }> 
   groom: { x: 72, y: 194, pose: 'cat_groom', s: 1 },
   stretch: { x: 72, y: 196, pose: 'pose_stretch', s: 0.85 },
   shelf: { x: 292, y: 96, pose: 'pose_loaf', s: 0.6 },
-  lookup: { x: 232, y: 200, pose: 'cat_lookup', s: 0.8 },
+  lookup: { x: 223, y: 200, pose: 'cat_lookup', s: 0.75 },
   appetite: { x: 153, y: 196, pose: 'pose_sit', s: 1 },
   water: { x: 199, y: 196, pose: 'pose_sit', s: 1 },
   toilet: { x: 292, y: 194, pose: 'pose_sit', s: 1 },

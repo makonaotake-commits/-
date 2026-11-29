@@ -547,7 +547,7 @@ function pages() {
 }
 // 場面は日付とランダムで選ぶ（記録の中身・有無では変えない。ロシアン E-1）。記録した項目は隅の小さなアイコンで示す。自動の文は付けない
 const diaryScene = (name) => { const b2 = (n, k) => svgBody(ART[n][k]); return `<span class="art"><span class="lt"><svg viewBox="0 -4 200 144" aria-hidden="true">${b2('paper_dots', 'l')}${b2(name, 'l')}</svg></span><span class="dk"><svg viewBox="0 -4 200 144" aria-hidden="true">${b2('paper_dots', 'd')}${b2(name, 'd')}</svg></span></span>`; };
-const SCENES = ['diary_meal', 'diary_drink', 'diary_rest', 'diary_window'];
+const SCENES = ['diary_rest', 'diary_window', 'diary_groom', 'diary_shelf', 'diary_sun']; // 器の出ない場面だけ（ロシアン EX10-3）
 const ITEM = { appetite: 'item_food', water: 'item_water', pee: 'item_toilet', poop: 'item_toilet', energy: 'item_energy' };
 function renderPage() {
   const list = pages();
