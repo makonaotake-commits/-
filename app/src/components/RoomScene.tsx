@@ -16,15 +16,22 @@ import type { FurColor } from '../data/store';
 import { AnswerSheet, SheetKind } from './AnswerSheet';
 import { T } from './ui';
 
-type SpotKey = 'bed' | 'window' | 'appetite' | 'water' | 'toilet';
-// 場所の点（docs/brand/experience_assets.md）。しぐさの地面の中央（60,80）をこの点に合わせる（倍率 1.0）
-const SPOTS: Record<SpotKey, { x: number; y: number; pose: string }> = {
-  bed: { x: 72, y: 196, pose: 'cat_bed' },
-  window: { x: 72, y: 192, pose: 'pose_window' },
-  appetite: { x: 153, y: 196, pose: 'pose_sit' },
-  water: { x: 199, y: 196, pose: 'pose_sit' },
-  toilet: { x: 292, y: 194, pose: 'pose_sit' },
+type SpotKey = 'bed' | 'window' | 'groom' | 'stretch' | 'shelf' | 'lookup' | 'appetite' | 'water' | 'toilet';
+// 場所の点。しぐさの中身の座標で、地面の中央（60,80）をこの点に合わせ、倍率 s をかける
+// （毎日ちがう姿の6つは docs/brand/assets/room_daily_spots.json、器・トイレは docs/brand/experience_assets.md）
+const SPOTS: Record<SpotKey, { x: number; y: number; pose: string; s: number }> = {
+  bed: { x: 72, y: 196, pose: 'cat_bed', s: 1 },
+  window: { x: 72, y: 192, pose: 'pose_window', s: 1 },
+  groom: { x: 72, y: 194, pose: 'cat_groom', s: 1 },
+  stretch: { x: 72, y: 196, pose: 'pose_stretch', s: 0.85 },
+  shelf: { x: 292, y: 96, pose: 'pose_loaf', s: 0.6 },
+  lookup: { x: 232, y: 200, pose: 'cat_lookup', s: 0.8 },
+  appetite: { x: 153, y: 196, pose: 'pose_sit', s: 1 },
+  water: { x: 199, y: 196, pose: 'pose_sit', s: 1 },
+  toilet: { x: 292, y: 194, pose: 'pose_sit', s: 1 },
 };
+// 毎日ちがう姿（F-45）：日付で選ぶ。具合が悪そうな姿は入れない（A-2）
+const DAILY: SpotKey[] = ['bed', 'window', 'groom', 'stretch', 'shelf', 'lookup'];
 const WALK = ['cat_walk', 'cat_walk2', 'cat_walk3', 'cat_walk2'];
 
 function dayNumber(d: Date) {
@@ -63,11 +70,12 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
   const day = dayNumber(now);
   const season = seasonKey(now.getMonth() + 1);
   const weather = pick(WEATHER[season], day + 1);
-  const idle: SpotKey = pick<SpotKey>(['bed', 'window'], day + 2);
+  const idle: SpotKey = pick<SpotKey>(DAILY, day + 2);
 
   const [spot, setSpot] = useState<SpotKey>(idle);
   const [pose, setPose] = useState(SPOTS[idle].pose);
   const [flip, setFlip] = useState(false);
+  const [scale, setScale] = useState(SPOTS[idle].s);
   const [squint, setSquint] = useState(false);
   const [tail, setTail] = useState(0);
   const [sheet, setSheet] = useState<SheetKind>();
@@ -83,6 +91,9 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
     const from = SPOTS[spot];
     setSpot(key);
     setFlip(t.x < from.x);
+    setScale(1);
+    // 棚の上からは、まず棚の下の床に降りてから歩く
+    if (from.y < 150) pos.setValue({ x: from.x, y: 200 });
     let i = 0;
     setPose(WALK[0]);
     const iv = setInterval(() => {
@@ -93,6 +104,7 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
       clearInterval(iv);
       setFlip(false);
       setPose(t.pose);
+      setScale(t.s);
     });
   };
 
@@ -153,8 +165,10 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
   const seasonVb = artViewBox('season_' + season);
   // 押せる範囲（部屋の座標）
   const hit = (x: number, y: number, ww: number, hh: number) => ({ position: 'absolute' as const, left: x * k, top: y * k, width: ww * k, height: hh * k, borderRadius: 12 });
-  const catLeft = Animated.multiply(Animated.add(pos.x, -40), k);
-  const catTop = Animated.multiply(Animated.add(pos.y, -62), k);
+  // 猫の押せる範囲。小さく描く場所（棚の上）でも、指で押せる大きさを保つ
+  const hs = Math.max(scale, 0.85);
+  const catLeft = Animated.multiply(Animated.add(pos.x, -40 * hs), k);
+  const catTop = Animated.multiply(Animated.add(pos.y, -62 * hs), k);
 
   return (
     <View style={{ marginBottom: 12 }}>
@@ -165,6 +179,7 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
         {w > 0 ? (
           <>
             {layer(windowArt(now.getHours()))}
+            {layer('view_' + season)}
             {weather ? layer(weather) : null}
             {layer('shelf')}
             {layer('wall_picture')}
@@ -172,8 +187,8 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
             {layer('floor')}
             {layer('bed')}
             {layer('toilet_back')}
-            <Animated.View pointerEvents="none" style={{ position: 'absolute', left: Animated.multiply(Animated.add(pos.x, vx - 60), k), top: Animated.multiply(Animated.add(pos.y, vy - 80), k), width: vw * k, height: vh * k, transform: [{ scaleX: flip ? -1 : 1 }] }}>
-              <SvgXml xml={catXml} width={vw * k} height={vh * k} />
+            <Animated.View pointerEvents="none" style={{ position: 'absolute', left: Animated.multiply(Animated.add(pos.x, (vx - 60) * scale), k), top: Animated.multiply(Animated.add(pos.y, (vy - 80) * scale), k), width: vw * scale * k, height: vh * scale * k, transform: [{ scaleX: flip ? -1 : 1 }] }}>
+              <SvgXml xml={catXml} width={vw * scale * k} height={vh * scale * k} />
             </Animated.View>
             {layer('bowl_food')}
             {layer('bowl_water')}
@@ -184,13 +199,14 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
             <Pressable accessibilityRole="button" accessibilityLabel="トイレ（おしっこ・うんち）" onPress={() => open('toilet', 'toilet')} style={hit(240, 160, 106, 48)} />
             <Pressable accessibilityRole="button" accessibilityLabel="窓" onPress={() => walkTo('window')} style={hit(40, 24, 98, 100)} />
             <Pressable accessibilityRole="button" accessibilityLabel="寝床" onPress={() => walkTo('bed')} style={hit(22, 176, 98, 32)} />
+            <Pressable accessibilityRole="button" accessibilityLabel="棚" onPress={() => walkTo('shelf')} style={hit(250, 70, 90, 34)} />
             <Animated.View
               {...pan.panHandlers}
               accessible
               accessibilityRole="button"
               accessibilityLabel={`${catName}（元気さ）。なでることもできます`}
               onAccessibilityTap={() => setSheet('energy')}
-              style={{ position: 'absolute', left: catLeft, top: catTop, width: 80 * k, height: 64 * k }}
+              style={{ position: 'absolute', left: catLeft, top: catTop, width: 80 * hs * k, height: 64 * hs * k }}
             />
           </>
         ) : null}

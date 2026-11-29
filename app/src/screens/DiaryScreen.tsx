@@ -18,7 +18,7 @@ import { Pressable, Text } from 'react-native';
 import { fonts } from '../config/theme';
 
 // 場面は、記録の項目と結びつかないものだけ（器の絵は「ごはんを記録した日」と読まれうるため。ロシアン EX10-3）
-const SCENES = ['diary_rest', 'diary_window'];
+const SCENES = ['diary_rest', 'diary_window', 'diary_groom', 'diary_shelf', 'diary_sun'];
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 
 function dayNum(date: string) {
