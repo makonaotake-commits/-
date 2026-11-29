@@ -51,13 +51,13 @@ const U={
 };
 const sc=(d,cx,cy,r)=>d.replace(/(-?\d*\.?\d+) (-?\d*\.?\d+)/g,(_,x,y)=>`${+(cx+Number(x)*r).toFixed(2)} ${+(cy+Number(y)*r).toFixed(2)}`);
 const P=(cx,cy,r,[x,y],m=1)=>`${+(cx+m*x*r).toFixed(2)} ${+(cy+y*r).toFixed(2)}`;
-const catHead=(c,{cx,cy,r,half=false,back=false,dash="60 7 33"})=>{
+const catHead=(c,{cx,cy,r,half=false,back=false,dash="60 7 33",eyeUp=0,tilt=0})=>{
  const fill=faceFill(c), k=faceInk(c);
  const ear=m=>{const e=U.earL;return `<path d="M${P(cx,cy,r,e[0],m)} Q${P(cx,cy,r,e[1],m)} ${P(cx,cy,r,e[2],m)} Q${P(cx,cy,r,e[3],m)} ${P(cx,cy,r,e[4],m)}" fill="${fill}" ${A(c)}/>`;};
  const inner=m=>{const e=U.innerL;return `M${P(cx,cy,r,e[0],m)} Q${P(cx,cy,r,e[1],m)} ${P(cx,cy,r,e[2],m)}`;};
  const shape=half?sc(U.headHalf,cx,cy,r):sc(U.headFull,cx,cy,r);
  const top=cy-0.92*r;
- const dy=half?0:0.34; // 顔のパーツの縦位置（半円の頭は縁の上、まるい頭は少し下げる）
+ const dy=(half?0:0.34)-eyeUp; // 顔のパーツの縦位置（半円の頭は縁の上、まるい頭は少し下げる。eyeUp で上を見る）
  const y=v=>+(cy+(v+dy)*r).toFixed(2), x=v=>+(cx+v*r).toFixed(2);
  const fs=Math.max(0.9,r*0.05); // 顔の細い線の太さ
  let face="";
@@ -70,7 +70,7 @@ const catHead=(c,{cx,cy,r,half=false,back=false,dash="60 7 33"})=>{
  }
  const pattern=furPattern(c,cx,top,r,null);
  const innerEars=back?"":`<path d="${inner(1)} ${inner(-1)}" fill="none" stroke="${c.ink}" stroke-width="${fs}" stroke-linecap="round"/>`;
- return `<g id="head">${ear(1)}${ear(-1)}${innerEars}<path d="${shape}${half?" Z":""}" fill="${fill}"/>${pattern}<path d="${shape}" ${A(c,G(dash))}/>${face}</g>`;
+ return `<g id="head"${tilt?` transform="rotate(${tilt} ${cx} ${cy})"`:""}>${ear(1)}${ear(-1)}${innerEars}<path d="${shape}${half?" Z":""}" fill="${fill}"/>${pattern}<path d="${shape}" ${A(c,G(dash))}/>${face}</g>`;
 };
 const head=(c,cx,cy,r=14)=>catHead(c,{cx,cy,r});
 const wrap=(vb,label,inner)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" role="img" aria-label="${label}">${inner}</svg>`;
@@ -243,6 +243,31 @@ const ANSWERS={
  water_2:["お水：いつもくらい",drop(8.6,12)+drop(15.4,12)],
  water_3:["お水：多い",drop(6,13)+drop(12,10)+drop(18,13)],
 };
+// ---- 本番素材 第1弾（2026-11-29、Q-42 B）----
+// 毎日ちがう姿の追加（どれも目を開けたおだやかな姿。具合が悪そうな姿は入れない）
+const CAT2={
+ // 毛づくろい：すわって、前足を口元に上げる。首を少しかしげる
+ groom:c=>`${tail(c,"M80 78 C94 78 98 66 90 60")}<path d="M40 80 C40 58 48 48 60 48 C72 48 80 58 80 80" ${A(c,G("44 6 50"))}/><path d="M66 80 v-7" ${A(c)}/>
+  ${catHead(c,{cx:60,cy:36,r:14,tilt:-8})}<path d="M50 62 C48 54 50 46 55 44 c3 -1 5 1 4 4" fill="${c.surface}" ${A(c)}/>`,
+ // 見上げる：すわって、上（棚や窓）を見る
+ lookup:c=>`${tail(c,"M80 78 C94 78 98 66 90 60")}<path d="M40 80 C40 58 48 48 60 48 C72 48 80 58 80 80" ${A(c,G("44 6 50"))}/><path d="M54 80 v-7 M66 80 v-7" ${A(c)}/>${catHead(c,{cx:60,cy:35,r:14,eyeUp:0.16,tilt:-6})}`,
+};
+// 窓の外の季節の景色（窓の中だけに描く。360×240 の部屋の座標。時間帯の窓の上、天気の下に重ねる）
+const SEASON_VIEW={
+ spring:c=>`<path d="M42 44 C58 50 70 52 86 50" ${A(c)}/>${[[56,47,-30],[68,50,20],[80,50,-15]].map(([x,y,r])=>`<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0 C3 -5 9 -5 11 0 C8 3 3 3 0 0 Z" fill="${c.accentTint}" ${A(c)} stroke-width="1.4"/>`).join("")}`,
+ summer:c=>`<path d="M54 92 a9 9 0 0 1 16 -6 a11 11 0 0 1 20 3 a7 7 0 0 1 2 13 H56 a7 7 0 0 1 -2 -10 Z" fill="${c.surface}" ${A(c)} stroke-opacity=".8"/><path d="M110 40 V50" ${A(c)}/><path d="M104 58 A6 6 0 0 1 116 58 Z" fill="${c.surface}" ${A(c)}/><path d="M109 59 h2 v9 h-2 Z" fill="${c.ink}"/>`,
+ autumn:c=>`<path d="M128 46 C112 52 100 54 86 52" ${A(c)}/>${[[112,51,200],[98,54,160]].map(([x,y,r])=>`<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0 C3 -5 9 -5 11 0 C8 3 3 3 0 0 Z" fill="${c.primaryTint}" ${A(c)} stroke-width="1.4"/>`).join("")}`,  // 窓台には何も置かない（窓辺の猫の頭の上に丸いものが来ると「天使の輪」に見えるため）
+ winter:c=>`<path d="M40 130 C52 124 64 126 74 129 C88 124 112 125 130 130" fill="${c.surface}" ${A(c)} stroke-opacity=".8"/>`,
+};
+// 毎日ちがう姿：部屋のどこに置くか（しぐさ SVG 120×80 の地面の中央 (60,80) をこの点に合わせ、scale 倍）
+const DAILY_SPOTS=[
+ {id:"bed",pose:"room/cat_bed",x:72,y:196,scale:1.0,label:"寝床で丸まる"},
+ {id:"window",pose:"poses/pose_window",x:72,y:192,scale:1.0,label:"寝床から窓の外を見る"},
+ {id:"groom",pose:"room/cat_groom",x:72,y:194,scale:1.0,label:"寝床で毛づくろい"},
+ {id:"stretch",pose:"poses/pose_stretch",x:72,y:196,scale:0.85,label:"寝床でのびをする"},
+ {id:"shelf",pose:"poses/pose_loaf",x:292,y:96,scale:0.6,label:"棚の上で香箱すわり"},
+ {id:"lookup",pose:"room/cat_lookup",x:232,y:200,scale:0.8,label:"すわって棚を見上げる"},
+];
 const GUIDE=c=>`<path d="M2 40 H20 M26 40 H62" ${A(c)}/>${tail(c,"M44 39 C54 38 56 30 52 26")}${catHead(c,{cx:30,cy:40,r:14,half:true})}<path d="M19 40 q3 -4 6 0 M35 40 q3 -4 6 0" ${A(c)}/>`;
 // ---- 体験の見本用の素材（2026-11-23、ユーザーの選択「猫の部屋／カード／絵日記／話しかける猫／なでると反応」）----
 // 気持ち：落ち着く・安心する。静けさと余白を優先。答えの絵のルール（表情・色で良し悪しを付けない）を守る。
@@ -280,8 +305,8 @@ const room={
  bowl_food:c=>`<path d="M136 190 H170 L166 200 H140 Z" fill="${c.surface}" ${A(c)}/><path d="M139 197 H167" stroke="${c.ink}" stroke-width="${SW*2}" stroke-linecap="round"/><circle cx="146" cy="188" r="1.6" fill="${c.ink}"/><circle cx="152" cy="187" r="1.6" fill="${c.ink}"/><circle cx="158" cy="188" r="1.6" fill="${c.ink}"/><circle cx="163" cy="187.6" r="1.4" fill="${c.ink}"/>`,
  bowl_water:c=>`<path d="M182 190 H216 L212 200 H186 Z" fill="${c.surface}" ${A(c)}/><path d="M190 189 q4 -2 8 0 q4 2 8 0" ${A(c)} stroke-opacity=".6"/>`,
  toilet_back:c=>`<path d="M252 200 V178 H334 V200" fill="${c.surface}" ${A(c)}/>`,
- shelf:c=>`<path d="M232 96 H322" ${A(c)}/><path d="M240 96 v6 M314 96 v6" ${A(c)}/><path d="M248 96 V82 H258 V96 M262 96 V78 H270 V96" fill="${c.surface}" ${A(c)}/><path d="M290 96 c0 -8 4 -12 8 -12 c4 0 8 4 8 12 Z" fill="${c.surface}" ${A(c)}/><path d="M298 84 c-2 -6 2 -10 6 -10" ${A(c)}/>`,
- wall_picture:c=>`<rect x="252" y="34" width="52" height="38" rx="3" fill="${c.surface}" ${A(c)}/><path d="M258 64 Q270 50 280 60 Q288 52 298 64" ${A(c)}/><circle cx="288" cy="46" r="4" fill="${c.primary}"/>`,
+ shelf:c=>`<path d="M232 96 H332" ${A(c)}/><path d="M240 96 v6 M324 96 v6" ${A(c)}/><path d="M238 96 V82 H246 V96 M249 96 V78 H256 V96" fill="${c.surface}" ${A(c)}/>`,
+ wall_picture:c=>`<rect x="236" y="26" width="44" height="32" rx="3" fill="${c.surface}" ${A(c)}/><path d="M241 51 Q251 39 259 47 Q266 41 275 51" ${A(c)}/><circle cx="266" cy="35" r="3.4" fill="${c.primary}"/>`,
  toilet_front:c=>`<path d="M246 200 V186 H340 V200" fill="${c.surface}" ${A(c)}/><circle cx="262" cy="182" r="1" fill="${c.ink}" fill-opacity=".5"/><circle cx="320" cy="183" r="1" fill="${c.ink}" fill-opacity=".5"/>`,
 };
 // 猫を置く場所（部屋の座標）。猫のしぐさ SVG（120×80）の「地面の中央（60,80）」をこの点に合わせ、scale 倍で置く
@@ -301,6 +326,11 @@ const DIARY_PAPER={
  lines:c=>`<rect x="4" y="4" width="192" height="132" rx="10" fill="${c.surface}"/>${[30,52,74,96].map(y=>`<path d="M16 ${y} H184" stroke="${c.ink}" stroke-opacity=".12" stroke-width="1"/>`).join("")}<rect x="4" y="4" width="192" height="132" rx="10" ${A(c,G("40 4 56"))}/>`,
  dots:c=>`<rect x="4" y="4" width="192" height="132" rx="10" fill="${c.surface}"/>${Array.from({length:6},(_,i)=>Array.from({length:10},(_,j)=>`<circle cx="${22+j*17.4}" cy="${20+i*18}" r=".9" fill="${c.ink}" fill-opacity=".18"/>`).join("")).join("")}<rect x="4" y="4" width="192" height="132" rx="10" ${A(c,G("40 4 56"))}/>`,
  tape:c=>`<rect x="4" y="4" width="192" height="132" rx="10" fill="${c.surface}"/><rect x="4" y="4" width="192" height="132" rx="10" ${A(c,G("40 4 56"))}/><path d="M82 -2 h36 l-2 14 h-32 Z" fill="${c.primaryTint}" opacity=".9"/>`,
+};
+const DIARY_MORE={
+ groom:c=>`${DIARY_FRAME(c)}<g transform="translate(28 -82)">${room.bed(c)}</g><g transform="translate(40 34) scale(0.95)">${CAT2.groom(c)}</g>`,
+ shelf:c=>`${DIARY_FRAME(c)}<path d="M40 84 H160" ${A(c)}/><path d="M50 84 v6 M150 84 v6" ${A(c)}/><path d="M132 84 V70 H140 V84 M143 84 V66 H150 V84" fill="${c.surface}" ${A(c)}/><g transform="translate(46 30) scale(0.7)">${POSES.loaf[1](c)}</g>`,
+ sun:c=>`${DIARY_FRAME(c)}<path d="M40 116 L70 64 H120 L150 116 Z" fill="${c.primaryTint}" opacity=".7"/><path d="M16 116 H184" ${A(c)} stroke-opacity=".6"/><g transform="translate(36 38) scale(0.95)">${POSES.loaf[1](c)}</g>`,
 };
 const DIARY={
  meal:c=>`${DIARY_FRAME(c)}<path d="M16 116 H184" ${A(c)} stroke-opacity=".6"/><g transform="translate(-14 -84)">${room.bowl_food(c)}</g><g transform="translate(20 38) scale(0.95)">${CAT.sit(c)}</g>`,
@@ -336,6 +366,8 @@ const PET={
    for(const [k,f] of Object.entries(CAT)) if(!["sit","window","eat"].includes(k)) files.push([`${mode}/room/cat_${k}${sfx}.svg`,wrap("0 10 120 80",`猫（${k}）`,f(c))]);
    files.push([`${mode}/cards/card_energy${sfx}.svg`,wrap("0 0 160 120","カード：元気さ",CARDS.energy(c))]);
    for(const [k,f] of Object.entries(DIARY)) files.push([`${mode}/diary/diary_${k}${sfx}.svg`,wrap("0 0 200 140",`絵日記：${k}`,f(c))]);
+   for(const [k,f] of Object.entries(CAT2)) files.push([`${mode}/room/cat_${k}${sfx}.svg`,wrap("0 10 120 80",`猫（${k}）`,f(c))]);
+   for(const [k,f] of Object.entries(DIARY_MORE)) files.push([`${mode}/diary/diary_${k}${sfx}.svg`,wrap("0 0 200 140",`絵日記：${k}`,f(c))]);
    files.push([`${mode}/talk/talk_face${sfx}.svg`,wrap("0 0 80 80","話しかける猫",TALK(c))]);
    for(const [k,f] of Object.entries(PET)) files.push([`${mode}/pet/pet_${k}${sfx}.svg`,wrap("0 12 64 32",`なでたとき（${k}）`,f(c))]);
   }
@@ -348,6 +380,7 @@ const PET={
   for(const k of ["floor","bed","bowl_food","bowl_water","toilet_back","toilet_front","shelf","wall_picture"]){const b=BIG[k];const body=b?`<g transform="translate(${b[0]} ${b[1]}) scale(1.3) translate(${-b[0]} ${-b[1]})">${room[k](c)}</g>`:room[k](c);files.push([`${mode}/room/${k}.svg`,wrap("0 0 360 240",k,body)]);}
   for(const k of ["food","water","toilet"]) files.push([`${mode}/cards/card_${k}.svg`,wrap("0 0 160 120",`カード：${k}`,CARDS[k](c))]);
   for(const [k,f] of Object.entries(DIARY_PAPER)) files.push([`${mode}/diary/paper_${k}.svg`,wrap("0 -4 200 144",`絵日記の地：${k}`,f(c))]);
+  for(const [k,f] of Object.entries(SEASON_VIEW)) files.push([`${mode}/room/view_${k}.svg`,wrap("0 0 360 240",`窓の外の季節：${k}`,f(c))]);
   files.push([`${mode}/talk/bubble.svg`,wrap("0 0 200 80","ふきだし",BUBBLE(c))]);
   for(const [k,f] of Object.entries(ITEM)) files.push([`${mode}/diary/item_${k}.svg`,wrap("0 0 24 24",`記録した項目：${k}`,f(c))]);
   for(const [k,[l,f]] of Object.entries(SEASONS)) files.push([`${mode}/seasons/season_${k}.svg`,wrap("0 0 76 60",l,f(c))]);
@@ -362,6 +395,7 @@ const PET={
  // ロゴ（水平線つき）を B の顔・耳・ひげにそろえた版。ひげは w2s（小さくしてもつぶれにくい）
  for(const mode of ["light","dark"]) files.push([`${mode}/logo/logo_mark_horizon_v2.svg`,wrap("2 30 96 52","ねこと、ゆっくり ロゴマーク（水平線つき・見上げる猫）",peekB(PAL[mode],"w2s",{bg:false}))]);
  for(const [k,[l,b]] of Object.entries(ANSWERS)) files.push([`answers/answer_${k}.svg`,wrap("0 0 24 24",l,b)]);
+ fs.writeFileSync(path.join(OUT,'..','room_daily_spots.json'),JSON.stringify(DAILY_SPOTS,null,1)+'\n');
  for(const [f,x] of FINAL) files.push([`../final/${f}`,x]);
  // pathLength 基準のすきまを、実寸のダッシュに直す（react-native-svg で pathLength に頼らないため）
  for(const f of files){
