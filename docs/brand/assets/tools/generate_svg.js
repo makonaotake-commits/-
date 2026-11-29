@@ -365,7 +365,7 @@ const PET={
    for(const [k,[l,f]] of Object.entries(POSES)) files.push([`${mode}/poses/pose_${k}${sfx}.svg`,wrap("0 10 120 80",l,f(c))]);
    for(const [k,f] of Object.entries(CAT)) if(!["sit","window","eat"].includes(k)) files.push([`${mode}/room/cat_${k}${sfx}.svg`,wrap("0 10 120 80",`猫（${k}）`,f(c))]);
    files.push([`${mode}/cards/card_energy${sfx}.svg`,wrap("0 0 160 120","カード：元気さ",CARDS.energy(c))]);
-   for(const [k,f] of Object.entries(DIARY)) files.push([`${mode}/diary/diary_${k}${sfx}.svg`,wrap("0 0 200 140",`絵日記：${k}`,f(c))]);
+   for(const [k,f] of Object.entries(DIARY)) if(!["meal","drink"].includes(k)) files.push([`${mode}/diary/diary_${k}${sfx}.svg`,wrap("0 0 200 140",`絵日記：${k}`,f(c))]);
    for(const [k,f] of Object.entries(CAT2)) files.push([`${mode}/room/cat_${k}${sfx}.svg`,wrap("0 10 120 80",`猫（${k}）`,f(c))]);
    for(const [k,f] of Object.entries(DIARY_MORE)) files.push([`${mode}/diary/diary_${k}${sfx}.svg`,wrap("0 0 200 140",`絵日記：${k}`,f(c))]);
    files.push([`${mode}/talk/talk_face${sfx}.svg`,wrap("0 0 80 80","話しかける猫",TALK(c))]);
