@@ -279,6 +279,7 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
         ) : (
           <T small sub>{ABOUT_TEXT.contactPending}</T>
         )}
+        <T small bold>{ABOUT_TEXT.urgent}</T>
         <T bold style={{ marginTop: 12 }}>{ABOUT_TEXT.historyTitle}</T>
         {CORRECTIONS.length === 0 ? (
           <T small sub>{ABOUT_TEXT.historyEmpty}</T>

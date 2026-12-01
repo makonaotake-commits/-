@@ -9,6 +9,8 @@ export const ABOUT_TEXT = {
   contactTitle: '内容の誤りのご指摘',
   contact: '内容の誤りのご指摘はこちらへ（個別の猫のご相談にはお答えしていません）',
   contactPending: '（メールアドレスは準備中です）',
+  // 窓口の近くに必ず置く（NFR-REG-08 追加。ベンガル e70ab67・ロシアン OK）
+  urgent: '急ぐときは、かかりつけの動物病院へ',
   historyTitle: '訂正の履歴',
   historyEmpty: 'まだありません。',
 };
