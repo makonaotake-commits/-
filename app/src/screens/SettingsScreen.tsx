@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import { fonts } from '../config/theme';
 import { useColors, useSizes } from '../config/useTheme';
 import { Art } from '../art/Art';
@@ -8,6 +8,7 @@ import { ConfirmBox, Screen } from '../components/Screen';
 import { Button, Card, Choice, Field, H, Input, Note, T } from '../components/ui';
 import { TEXT } from '../config/labels';
 import { DRUG_LIST_VERSION } from '../data/drugs';
+import { ABOUT_TEXT, CONTACT_EMAIL, CORRECTIONS } from '../config/about';
 import { LICENSES } from '../data/licenses';
 import { dailyNoticeStopped } from '../notifications/plan';
 import { emptyData, nowParts, sampleData, Settings, toDateStr, useStore } from '../data/store';
@@ -264,12 +265,30 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
 
 
 
-      <Section id="このアプリについて" title="このアプリについて" summary={'監修者・運営者・規約など'} open={open} setOpen={setOpen}>
+      <Section id="このアプリについて" title="このアプリについて" summary={'監修・窓口・訂正の履歴など'} open={open} setOpen={setOpen}>
         <View style={{ alignItems: 'center', marginBottom: 12 }}>
           <Art name="logo_mark" width={120} />
           <T bold style={{ marginTop: 8 }}>ねこと、ゆっくり</T>
         </View>
-        <T small sub>監修者・運営者・収益源の開示、利用規約、プライバシーポリシー、お問い合わせ先は準備中です。</T>
+        <T small>{ABOUT_TEXT.supervisor}</T>
+        <T small sub>{ABOUT_TEXT.pending}</T>
+        <T bold style={{ marginTop: 12 }}>{ABOUT_TEXT.contactTitle}</T>
+        <T small>{ABOUT_TEXT.contact}</T>
+        {CONTACT_EMAIL ? (
+          <Button kind="quiet" label={CONTACT_EMAIL} onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)} style={{ alignSelf: 'flex-start' }} />
+        ) : (
+          <T small sub>{ABOUT_TEXT.contactPending}</T>
+        )}
+        <T bold style={{ marginTop: 12 }}>{ABOUT_TEXT.historyTitle}</T>
+        {CORRECTIONS.length === 0 ? (
+          <T small sub>{ABOUT_TEXT.historyEmpty}</T>
+        ) : (
+          CORRECTIONS.map((c, i) => (
+            <T small key={i}>
+              {c.date}　{c.text}
+            </T>
+          ))
+        )}
         <T small sub style={{ marginTop: 8 }}>お薬の名前の候補について：{TEXT.candidateAbout}（候補リスト：{DRUG_LIST_VERSION}）</T>
         <T small>{TEXT.vetFirst}</T>
       </Section>
