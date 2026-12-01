@@ -122,11 +122,23 @@ CKD と診断された猫の飼い主（対象市場）
 | 検査会社の飼い主向け情報 | 富士フイルム VET システムズの[猫の腎臓病解説](https://www.fujifilm.com/jp/ja/consumer/pet-healthcare/diseases-cat/kidney-disease) など | 情報提供が中心。提携相手の候補（第2弾以降の検査値グラフと相性が良い）【推測】 |
 | 紙のノート・Excel・人向けの服薬アプリ | 実際の飼い主さんは、これで記録していることが多いと想定【推測：要検証】 | **本当の競合はこれ**。「紙より楽」「獣医師に見せやすい」を超えられるかが勝負 |
 
+### 3-3b. AI で判定・スコアを出すアプリと、汎用の AI アシスタント（2026-12-01 追加）
+
+| 種別 | 例 | 主な機能（掲載情報・報道より） | 当アプリとの関係【推測】 |
+|---|---|---|---|
+| AI で体調スコアを出す猫アプリ | **Withねこ**（Withねこ合同会社） | 2026年9月のアップデートで、体重・食欲・トイレの記録から受診の目安を 0〜100 で示す「予兆スコア」、写真1枚での健康チェック、AI が作る「獣医師への説明メモ」を追加。ペット保険の案内も開始（[AppBank](https://www.appbank.net/2026/09/13/iphone-news/3102949.php)） | **最も近い国内競合**。記録＋獣医師向けメモという点は重なる。違いは、あちらが **判定（スコア・受診の目安）を出す** のに対し、当アプリは判定しないこと。判定を求める人はあちら、かかりつけ医と一緒に記録を残したい人は当アプリ、と棲み分けを狙う。CKD・補液への特化度は【要確認】 |
+| 同上 | **CatsMe**（Carelogy） | 顔写真から痛み・健康スコアを出す（§3-1） | 判定型。当アプリとは方針が逆 |
+| 汎用の AI アシスタント | **Meta AI（Muse Spark）**。2026年4月に Meta が発表した AI モデルで、Meta AI アプリから始まり、Instagram・WhatsApp・Facebook にも順次展開すると発表（[Meta Newsroom](https://about.fb.com/news/2026/04/introducing-muse-spark-meta-superintelligence-labs/)）。Instagram・Threads で共有された内容をもとにおすすめを出す方向も示されている（[EMARKETER](https://www.emarketer.com/content/meta-debuts-muse-spark-power-ai-across-its-apps-raise-stakes-ai-driven-discovery)）。**日本の Instagram での提供状況は【要確認】** | 質問への回答、画像・情報の推薦 | 「猫の腎臓病って？」「補液のコツは？」に答える役は AI に移っていく。当アプリの役割は **聞く前の毎日**（猫ごと・日付ごとの記録、時刻のお知らせ、診察で見せる PDF）で、重ならない。脅威は「AI に聞けば十分」と思われること。機会は、獣医師監修の正確な Instagram 投稿が AI に拾われる情報源になりうること（`03` §1-1） |
+
+**AI 時代の当アプリの位置づけ（ベンガルの見立て）**
+- AI が答えてくれるほど、**判断しない記録帳**と **記録の内容を広告に使わない約束** は、選ばれる理由になる。逆に AI の性能比べ（スコアの精度など）では勝負しない。
+- 将来 AI を使う場合は、**入力の手間を減らす方向に限る**（声での記録、用紙の読み取りなど。第2弾の範囲。判断はしない）。
+
 ### 3-4. 狙えるすき間【推測】
 
 > **日本語で、CKD の在宅ケア（補液・投薬・体調）に特化し、判定はせずに「獣医師に見せられる形」で見える化する。デザインは心に余裕があり、ペットロスにも配慮する。**
 
-現時点では、この組み合わせを満たす国内アプリは見つかっていない（**網羅的な調査ではない**ため、Google Play も含めて追加調査が必要）。
+現時点では、この組み合わせを満たす国内アプリは見つかっていない。Withねこ（§3-3b）は記録と獣医師向けメモを持つが、判定（スコア）を出す点で方針が異なる（**網羅的な調査ではない**ため、Google Play も含めて追加調査が必要）。
 
 ---
 
@@ -226,6 +238,9 @@ CKD と診断された猫の飼い主（対象市場）
 
 ## 出典
 
+- [AppBank：Withねこ AI ヘルスケア機能のアップデート（2026年9月）](https://www.appbank.net/2026/09/13/iphone-news/3102949.php)
+- [Meta Newsroom：Introducing Muse Spark（2026年4月）](https://about.fb.com/news/2026/04/introducing-muse-spark-meta-superintelligence-labs/)
+- [EMARKETER：Meta debuts Muse Spark to power AI across its apps](https://www.emarketer.com/content/meta-debuts-muse-spark-power-ai-across-its-apps-raise-stakes-ai-driven-discovery)
 - [ペットフード協会 2022年 全国犬猫飼育実態調査 発表資料](https://petfood.or.jp/topics/img/221226.pdf)
 - [CREX「ペットの飼育頭数」（ペットフード協会 2025年調査を引用）](https://www.crex-data.com/industry/consumer/pet/pet-ownership)
 - [文永堂出版 JVM NEWS「犬の飼育頭数が下げ止まりか」](https://buneido-shuppan.com/jvmnews/article/jvm20251222-002)
