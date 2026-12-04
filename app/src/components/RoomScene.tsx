@@ -193,13 +193,14 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
             {layer('bowl_food')}
             {layer('bowl_water')}
             {layer('toilet_front')}
-            {/* 押せる範囲。読み上げでは、この順に「部屋の物」として読む */}
-            <Pressable accessibilityRole="button" accessibilityLabel="ごはんの器（食べた量）" onPress={() => open('appetite', 'appetite')} style={hit(128, 170, 50, 40)} />
-            <Pressable accessibilityRole="button" accessibilityLabel="水飲み（お水）" onPress={() => open('water', 'water')} style={hit(178, 170, 46, 40)} />
-            <Pressable accessibilityRole="button" accessibilityLabel="トイレ（おしっこ・うんち）" onPress={() => open('toilet', 'toilet')} style={hit(240, 160, 106, 48)} />
+            {/* 押せる範囲。読み上げでは、この順に「部屋の物」として読む。
+                隣どうしが重ならない範囲で、幅・高さとも 60 以上（画面幅 375 で約 56pt。sizes.touch） */}
+            <Pressable accessibilityRole="button" accessibilityLabel="ごはんの器（食べた量）" onPress={() => open('appetite', 'appetite')} style={hit(118, 150, 60, 62)} />
+            <Pressable accessibilityRole="button" accessibilityLabel="水飲み（お水）" onPress={() => open('water', 'water')} style={hit(178, 150, 62, 62)} />
+            <Pressable accessibilityRole="button" accessibilityLabel="トイレ（おしっこ・うんち）" onPress={() => open('toilet', 'toilet')} style={hit(240, 150, 106, 62)} />
             <Pressable accessibilityRole="button" accessibilityLabel="窓" onPress={() => walkTo('window')} style={hit(40, 24, 98, 100)} />
-            <Pressable accessibilityRole="button" accessibilityLabel="寝床" onPress={() => walkTo('bed')} style={hit(22, 176, 98, 32)} />
-            <Pressable accessibilityRole="button" accessibilityLabel="棚" onPress={() => walkTo('shelf')} style={hit(250, 70, 90, 34)} />
+            <Pressable accessibilityRole="button" accessibilityLabel="寝床" onPress={() => walkTo('bed')} style={hit(18, 158, 100, 62)} />
+            <Pressable accessibilityRole="button" accessibilityLabel="棚" onPress={() => walkTo('shelf')} style={hit(250, 56, 90, 62)} />
             <Animated.View
               {...pan.panHandlers}
               accessible

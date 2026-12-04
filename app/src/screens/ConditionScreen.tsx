@@ -6,7 +6,7 @@ import { AnswerArt, Art } from '../art/Art';
 import Svg, { Circle } from 'react-native-svg';
 import { DateStepper, Screen } from '../components/Screen';
 import { useColors } from '../config/useTheme';
-import { Button, Card, CatBadge, Choice, Counter, Field, Input, Note, T, useCurrentCat } from '../components/ui';
+import { Button, Card, CatBadge, Choice, Counter, Field, Input, Note, Phrases, T, useCurrentCat } from '../components/ui';
 import { APPETITE, ENERGY, STOOL_STATE, TEXT, URINE_CLUMP, WATER } from '../config/labels';
 import { evaluateNotices } from '../data/notices';
 import { FurColor } from '../data/store';
@@ -150,10 +150,7 @@ export function ConditionScreen({ back, initialDate }: { back: (msg?: string) =>
               style={{ flex: 1, minHeight: 64, borderRadius: 12, borderWidth: 2, borderColor: on ? c.text : c.borderStrong, backgroundColor: on ? c.primaryTint : c.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 6 }}
             >
               <Icon name={CARD_ICONS[i]} size={24} />
-              <T small bold={on} style={{ textAlign: 'center' }}>
-                {title}
-                {cardFilled[i] ? ' ●' : ''}
-              </T>
+              <Phrases small bold={on} text={title + (cardFilled[i] ? ' ●' : '')} />
             </Pressable>
           );
         })}

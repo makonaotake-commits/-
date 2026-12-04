@@ -102,6 +102,7 @@ export function MedSettingsScreen({ back }: { back: (msg?: string) => void }) {
           {draft.kind === 'home' ? <StockEditor value={draft.stock} onChange={(s) => setDraft({ ...draft, stock: s })} unitPlaceholder="錠・包など" /> : null}
         </Card>
         <Button label="保存する" onPress={save} disabled={!draft.name.trim()} />
+        {!draft.name.trim() ? <T small sub>お薬の名前を入れると保存できます。</T> : null}
         <T small sub style={{ marginTop: 12 }}>候補リスト：{DRUG_LIST_VERSION}</T>
       </Screen>
     );

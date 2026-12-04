@@ -271,13 +271,13 @@ export function CatBadge({ cat }: { cat?: Cat }) {
   );
 }
 
-export function CatSwitcher() {
+export function CatSwitcher({ trailing }: { trailing?: React.ReactNode } = {}) {
   const { data, selectedCatId, selectCat } = useStore();
   const { s } = useStyles();
   const cats = data.cats.filter((c) => !c.archived);
-  if (cats.length === 0) return null;
+  if (cats.length === 0 && !trailing) return null;
   return (
-    <View style={s.choiceWrap}>
+    <View style={[s.choiceWrap, { alignItems: 'center' }]}>
       {cats.map((cat) => {
         const on = cat.id === selectedCatId;
         return (
@@ -298,6 +298,49 @@ export function CatSwitcher() {
           </Pressable>
         );
       })}
+      {/* 右端に寄せる。入りきらないときは次の行の右端に回る */}
+      {trailing ? <View style={{ flexDirection: 'row', gap: 8, marginLeft: 'auto' }}>{trailing}</View> : null}
+    </View>
+  );
+}
+
+// 短い言葉を、意味のまとまりの区切りでだけ折り返す（「食べなかっ／た」のように言葉の途中で切れないように）。
+// 区切りの後ろ：「・」「、」「いつもより」「いつも」「食べ」。同じ位置から始まるときは長いほうを使う。
+const BREAK_AFTER = ['・', '、', 'いつもより', 'いつも', '食べ'];
+export function phrases(text: string): string[] {
+  const out: string[] = [];
+  let rest = text;
+  while (rest) {
+    let start = -1;
+    let end = -1;
+    for (const t of BREAK_AFTER) {
+      const i = rest.indexOf(t);
+      const e = i + t.length;
+      if (i < 0 || e >= rest.length) continue;
+      if (start < 0 || i < start || (i === start && e > end)) {
+        start = i;
+        end = e;
+      }
+    }
+    if (end < 0) {
+      out.push(rest);
+      break;
+    }
+    out.push(rest.slice(0, end));
+    rest = rest.slice(end);
+  }
+  return out;
+}
+
+/** phrases で区切った言葉を中央そろえで並べる。幅が足りないときだけ区切りで次の行へ */
+export function Phrases({ text, small, bold, style }: { text: string; small?: boolean; bold?: boolean; style?: ViewStyle }) {
+  return (
+    <View style={[{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' }, style]}>
+      {phrases(text).map((p, i) => (
+        <T key={i} small={small} bold={bold} style={{ textAlign: 'center', flexShrink: 1 }}>
+          {p}
+        </T>
+      ))}
     </View>
   );
 }

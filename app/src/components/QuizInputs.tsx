@@ -2,10 +2,10 @@
 // 評価の色は使わない。選んだ丸だけを塗る。もう一度押すと未入力に戻る。
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { fonts } from '../config/theme';
+import { fonts, sizes } from '../config/theme';
 import { useColors, useSizes } from '../config/useTheme';
 import { Icon, IconName } from './Icons';
-import { Counter, T } from './ui';
+import { Counter, Phrases, T } from './ui';
 
 function Bubble({ label, selected, copied, onPress, a11y, size, flex }: { label: string; selected: boolean; copied?: boolean; onPress: () => void; a11y: string; size: number; flex?: boolean }) {
   const c = useColors();
@@ -94,12 +94,14 @@ export function ScaleQuestion<V extends string>({
 }) {
   const z = useSizes();
   const size = Math.max(52, Math.round(z.touch * 0.95));
+  // 文字を「大」「特大」にしたとき、4択は1行に並べると言葉が細切れになるので、2列×2段にする
+  const twoRows = options.length >= 4 && z.body > sizes.body;
   return (
     <View style={{ marginBottom: 24 }}>
       <QuestionTitle icon={icon} title={question} copied={value !== undefined && copied} />
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: twoRows ? 'wrap' : 'nowrap', justifyContent: 'space-between', columnGap: 8, rowGap: 16 }}>
         {options.map((o) => (
-          <View key={o.v} style={{ flex: 1, alignItems: 'center' }}>
+          <View key={o.v} style={twoRows ? { width: '47%', alignItems: 'center' } : { flex: 1, alignItems: 'center' }}>
             {pictures?.[o.v] ? (
               <PictureTile selected={value === o.v} copied={copied} a11y={o.label} onPress={() => onChange(value === o.v ? undefined : o.v)}>
                 {pictures[o.v]}
@@ -107,9 +109,7 @@ export function ScaleQuestion<V extends string>({
             ) : (
               <Bubble label={value === o.v ? '●' : ''} selected={value === o.v} copied={copied} size={size} a11y={o.label} onPress={() => onChange(value === o.v ? undefined : o.v)} />
             )}
-            <T small style={{ textAlign: 'center', marginTop: 6 }}>
-              {o.label}
-            </T>
+            <Phrases small text={o.label} style={{ marginTop: 6 }} />
           </View>
         ))}
       </View>

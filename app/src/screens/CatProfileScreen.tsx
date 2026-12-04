@@ -54,6 +54,7 @@ export function CatProfileScreen({ catId, back }: { catId?: string; back: (msg?:
           <Input value={memo} onChangeText={setMemo} multiline />
         </Field>
         <Button label="保存する" onPress={saveProfile} disabled={!name.trim()} />
+        {!name.trim() ? <T small sub>名前を入れると保存できます。</T> : null}
       </Card>
 
       <H>次の通院日</H>

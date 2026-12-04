@@ -48,6 +48,7 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
         <Input value={name} onChangeText={setName} placeholder="例：むぎ" onSubmitEditing={addCat} />
       </Field>
       <Button label="登録する" onPress={addCat} disabled={!name.trim()} />
+      {!name.trim() ? <T small sub>名前を入れると登録できます。</T> : null}
       {data.cats.length > 0 ? <Button kind="quiet" label="やめる" onPress={() => setAdding(false)} /> : null}
     </Card>
   );
@@ -123,12 +124,16 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
   return (
     <Screen>
       {/* 猫を選ぶ（顔のアイコン）・プロフィール・追加 */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-        <View style={{ flex: 1 }}>
-          <CatSwitcher />
-        </View>
-        {cat ? <RoundButton icon="settings" a11y={`${cat.name}ちゃんのプロフィール・お休み`} onPress={() => go({ name: 'catProfile', id: cat.id })} /> : null}
-        <RoundButton icon="plus" a11y="猫を追加する" onPress={() => setAdding(!adding)} />
+      {/* 丸いボタンは猫の名前と同じ行の右端に置き、入りきらないときだけ次の行の右端へ回す */}
+      <View style={{ marginBottom: 12 }}>
+        <CatSwitcher
+          trailing={
+            <>
+              {cat ? <RoundButton icon="settings" a11y={`${cat.name}ちゃんのプロフィール・お休み`} onPress={() => go({ name: 'catProfile', id: cat.id })} /> : null}
+              <RoundButton icon="plus" a11y="猫を追加する" onPress={() => setAdding(!adding)} />
+            </>
+          }
+        />
       </View>
       {adding ? addForm : null}
       {saveFailed ? <Note>このブラウザでは記録を保存できませんでした。</Note> : null}
@@ -245,7 +250,7 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
 function RoundButton({ icon, a11y, onPress }: { icon: IconName; a11y: string; onPress: () => void }) {
   const c = useColors();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={a11y} onPress={onPress} style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderColor: c.borderStrong, backgroundColor: pressed ? c.primaryTint : c.surface, alignItems: 'center', justifyContent: 'center' })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={a11y} onPress={onPress} style={({ pressed }) => ({ width: 56, height: 56, borderRadius: 28, borderWidth: 2, borderColor: c.borderStrong, backgroundColor: pressed ? c.primaryTint : c.surface, alignItems: 'center', justifyContent: 'center' })}>
       <Icon name={icon} size={24} />
     </Pressable>
   );

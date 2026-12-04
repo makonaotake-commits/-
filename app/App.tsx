@@ -203,7 +203,9 @@ function Main() {
               onPress={() => switchTab(k)}
               style={{ flex: 1, minHeight: 64, alignItems: 'center', justifyContent: 'center', gap: 2, borderTopWidth: 4, borderTopColor: on ? c.primary : 'transparent' }}
             >
-              <Icon name={TAB_ICON[k]} size={26} />
+              <View style={{ width: 60, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.primaryTint : 'transparent' }}>
+                <Icon name={TAB_ICON[k]} size={26} />
+              </View>
             <Text style={{ fontFamily: on ? fonts.heading : fonts.headingMedium, fontSize: sizes.small, color: c.text }}>{label}</Text>
             </Pressable>
           );

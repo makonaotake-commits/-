@@ -67,6 +67,7 @@ export function StockEditor({ value, onChange, unitPlaceholder }: { value?: Stoc
           }}
         />
       </View>
+      {!ready ? <T small sub>いまの残り・単位・1回に使う数を入れると保存できます。</T> : null}
     </Field>
   );
 }

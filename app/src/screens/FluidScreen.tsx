@@ -144,6 +144,7 @@ export function FluidScreen({ back, editId }: { back: (msg?: string) => void; ed
       ) : (
         <>
           <Button label="保存する" onPress={save} disabled={!hasAny} />
+          {!hasAny ? <T small sub>1つ入力すると保存できます。</T> : null}
         </>
       )}
 
