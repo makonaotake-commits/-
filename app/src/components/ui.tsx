@@ -153,6 +153,8 @@ export function Button({
       accessibilityRole="button"
       onPress={onPress}
       disabled={disabled}
+      // 見た目は小さくても、押せる範囲は上下を広げて 56 以上にする（ui_style_guide：年配の飼い主さんの片手操作）
+      hitSlop={kind === 'secondary' ? { top: 4, bottom: 4 } : kind === 'quiet' ? { top: 6, bottom: 6 } : undefined}
       style={({ pressed }) => [
         s.btn,
         kind === 'primary' && s.btnPrimary,
