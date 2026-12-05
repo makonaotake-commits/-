@@ -105,7 +105,7 @@ function Main() {
   useEffect(() => {
     if (toast === '記録しました') bell({ enabled: data.settings.soundHaptics, quiet });
     if (!toast) return;
-    const id = setTimeout(() => setToast(undefined), 4000);
+    const id = setTimeout(() => setToast(undefined), 5000);
     return () => clearTimeout(id);
   }, [toast]);
 

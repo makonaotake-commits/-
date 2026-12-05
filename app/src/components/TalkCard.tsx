@@ -1,12 +1,12 @@
 // 案内役の猫が、ひとつずつたずねる（F-42・小さく）。文は config/talkLines.ts の一覧だけ（EX-3）。
 // 質問の順番は決まっていて、記録の中身・有無では変えない（EX-1・EX-2）。答えのあと、猫は何も言わない。
 // 「あとで」でいつでも次へ、「きょうはここまで」で閉じる。閉じたかどうかは、この画面を開いている間だけ覚える。
-import React, { useState } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, View } from 'react-native';
 import { Art } from '../art/Art';
 import { TALK_CLOSE, TALK_LATER, TALK_QUESTIONS } from '../config/talkLines';
 import { APPETITE, ENERGY, WATER } from '../config/labels';
-import { useColors } from '../config/useTheme';
+import { useColors, useQuiet } from '../config/useTheme';
 import { upsertCondition } from '../data/conditionUpsert';
 import { toDateStr, useStore } from '../data/store';
 import { CountQuestion, ScaleQuestion } from './QuizInputs';
@@ -18,6 +18,13 @@ export function TalkCard({ catId, onSaved }: { catId: string; onSaved: () => voi
   const { data, update } = useStore();
   const [i, setI] = useState(0);
   const [closed, setClosed] = useState(false);
+  const quiet = useQuiet();
+  // 質問が変わるたびに、ゆっくり（0.7 秒）浮かび上がる
+  const fade = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    fade.setValue(quiet ? 1 : 0);
+    if (!quiet) Animated.timing(fade, { toValue: 1, duration: 700, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+  }, [i, quiet, fade]);
   if (closed || i >= TALK_QUESTIONS.length) return null;
   const q = TALK_QUESTIONS[i];
   const date = toDateStr(new Date());
@@ -26,11 +33,12 @@ export function TalkCard({ catId, onSaved }: { catId: string; onSaved: () => voi
   const answer = (patch: object, next: boolean) => {
     update((x) => upsertCondition(x, catId, date, patch));
     onSaved();
-    if (next) setTimeout(() => setI(i + 1), 250);
+    // 選んだ答えを少し見せてから、次の質問へ（ゆっくり）
+    if (next) setTimeout(() => setI(i + 1), 900);
   };
 
   return (
-    <View style={{ marginBottom: 16 }}>
+    <Animated.View style={{ marginBottom: 16, opacity: fade }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
         <View style={{ width: 96 }}>
           <Art name="guide_peek" width={96} fur={fur} />
@@ -50,6 +58,6 @@ export function TalkCard({ catId, onSaved }: { catId: string; onSaved: () => voi
         <Button kind="secondary" label={TALK_LATER} onPress={() => setI(i + 1)} style={{ flex: 1 }} />
         <Button kind="quiet" label={TALK_CLOSE} onPress={() => setClosed(true)} style={{ flex: 1 }} />
       </View>
-    </View>
+    </Animated.View>
   );
 }

@@ -101,8 +101,9 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
     const iv = setInterval(() => {
       i = (i + 1) % WALK.length;
       setPose(WALK[i]);
-    }, 250);
-    Animated.timing(pos, { toValue: { x: t.x, y: t.y }, duration: 1800, easing: Easing.inOut(Easing.quad), useNativeDriver: false }).start(() => {
+    }, 400);
+    // 歩く速さは、ゆっくり（落ち着いて入力できるように）
+    Animated.timing(pos, { toValue: { x: t.x, y: t.y }, duration: 3000, easing: Easing.inOut(Easing.quad), useNativeDriver: false }).start(() => {
       clearInterval(iv);
       setFlip(false);
       setPose(t.pose);
@@ -117,14 +118,15 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
     petting.current = true;
     setSquint(true);
     setTail(-9);
-    later(() => setTail(4), 700);
-    later(() => setTail(0), 1400);
+    // しっぽは1回、1.6 秒以内（brand_guide §5-4）
+    later(() => setTail(4), 800);
+    later(() => setTail(0), 1600);
     purr({ enabled: feel, quiet: false });
   };
   const petEnd = () => {
     if (!petting.current) return;
     petting.current = false;
-    later(() => setSquint(false), 900);
+    later(() => setSquint(false), 1600);
   };
   const dist = useRef(0);
   const last = useRef({ x: 0, y: 0 });
@@ -161,8 +163,8 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
     onSaved();
     setDone(true);
     setSquint(true);
-    later(() => setSquint(false), 1500);
-    later(() => setDone(false), 2500);
+    later(() => setSquint(false), 2400);
+    later(() => setDone(false), 4000);
   };
 
   const layer = (name: string) => <SvgXml key={name} xml={artXml(name, { dark })} width={w} height={240 * k} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none" />;

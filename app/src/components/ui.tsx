@@ -22,10 +22,16 @@ function makeStyles(c: Colors, sizes: Sizes) {
       justifyContent: 'center',
       marginVertical: 6,
     },
-    btnPrimary: { backgroundColor: c.primary },
-    btnSecondary: { backgroundColor: c.surface, borderWidth: 2, borderColor: c.borderStrong },
+    // 主操作（保存・次へ など）：いちばん大きく、塗りつぶし
+    btnPrimary: { backgroundColor: c.primary, minHeight: sizes.touch + 8, borderRadius: sizes.radius + 4, paddingHorizontal: 24, marginVertical: 10 },
+    // サブ操作（直す・とじる・とばす など）：小さめ、線だけ
+    btnSecondary: { backgroundColor: c.surface, borderWidth: 1.5, borderColor: c.borderStrong, minHeight: Math.max(48, Math.round(sizes.touch * 0.86)), paddingHorizontal: 16, borderRadius: sizes.radiusSmall },
+    // 目立たない操作（ほかの項目・初期値に戻す など）：文字だけ
     btnQuiet: { minHeight: 44, paddingHorizontal: 4 },
     btnText: { fontFamily: fonts.bodyBold, color: c.text, fontSize: sizes.body },
+    btnTextPrimary: { fontFamily: fonts.bodyBold, color: c.onPrimary, fontSize: sizes.label, letterSpacing: 1 },
+    btnTextSecondary: { fontFamily: fonts.body, color: c.text, fontSize: sizes.small },
+    btnTextQuiet: { fontFamily: fonts.body, color: c.textSub, fontSize: sizes.small, textDecorationLine: 'underline' },
     choiceWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     chip: {
       minHeight: 52,
@@ -157,7 +163,7 @@ export function Button({
         style,
       ]}
     >
-      <Text style={[s.btnText, kind === 'primary' && { color: c.onPrimary }, kind === 'quiet' && { fontFamily: fonts.body }]}>{label}</Text>
+      <Text style={[s.btnText, kind === 'primary' && s.btnTextPrimary, kind === 'secondary' && s.btnTextSecondary, kind === 'quiet' && s.btnTextQuiet]}>{label}</Text>
     </Pressable>
   );
 }
