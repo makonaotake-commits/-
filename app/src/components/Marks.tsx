@@ -40,7 +40,7 @@ export function GuideCat({ fur = 'white', size = 64, noTail, squint }: { fur?: F
   const face = fur === 'black' ? c.text : fur === 'brown' ? c.primaryTint : fur === 'gray' ? c.border : c.surface;
   const eye = fur === 'black' ? c.surface : c.text;
   return (
-    <Svg width={size} height={size} viewBox="0 0 64 64" accessibilityLabel="案内役の猫">
+    <Svg width={size} height={size} viewBox="0 0 64 64" accessibilityLabel="案内役の猫さん">
       {noTail ? null : <Path d="M48 48 A10 10 0 0 0 58 38" fill="none" stroke={c.text} strokeWidth={2} strokeLinecap="round" />}
       <Path d="M17 24 L16 7 L29 15 Z" fill={face} stroke={c.text} strokeWidth={2} strokeLinejoin="round" />
       <Path d="M35 15 L48 7 L47 24 Z" fill={face} stroke={c.text} strokeWidth={2} strokeLinejoin="round" />

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { ConfirmBox, DateStepper, Screen } from '../components/Screen';
 import { Button, Card, CatBadge, Choice, Field, H, Input, Note, T } from '../components/ui';
 import { Cat, nowParts, shortDate, useStore } from '../data/store';
+import { TEXT } from '../config/labels';
 
 export function CatProfileScreen({ catId, back }: { catId?: string; back: (msg?: string) => void }) {
   const { data, update, selectCat } = useStore();
@@ -18,14 +19,14 @@ export function CatProfileScreen({ catId, back }: { catId?: string; back: (msg?:
   const [pauseUntil, setPauseUntil] = useState(today);
   const [confirmArchive, setConfirmArchive] = useState(false);
 
-  if (!cat) return <Screen title="猫のプロフィール" onBack={() => back()}><T>猫が見つかりませんでした。</T></Screen>;
+  if (!cat) return <Screen title="猫さんのプロフィール" onBack={() => back()}><T>猫さんが見つかりませんでした。</T></Screen>;
 
   const patch = (p: Partial<Cat>) => update((x) => ({ ...x, cats: x.cats.map((c) => (c.id === cat.id ? { ...c, ...p } : c)) }));
 
   const saveProfile = () => {
     if (!name.trim()) return;
     patch({ name: name.trim(), birthYear: birthYear.trim() || undefined, memo: memo.trim() || undefined });
-    back('保存しました');
+    back(TEXT.savedProfile);
   };
 
   const pause = () => {
@@ -37,11 +38,11 @@ export function CatProfileScreen({ catId, back }: { catId?: string; back: (msg?:
     update((x) => ({ ...x, cats: x.cats.map((c) => (c.id === cat.id ? { ...c, archived: true, paused: c.paused ?? { since: today } } : c)) }));
     const next = data.cats.find((c) => c.id !== cat.id && !c.archived);
     if (next) selectCat(next.id);
-    back('一覧から外しました。設定の「一覧から外した猫」から、いつでも戻せます。');
+    back('一覧から外しておきました。設定の「一覧から外した猫さん」から、いつでも戻せますよ。');
   };
 
   return (
-    <Screen title="猫のプロフィール" onBack={() => back()}>
+    <Screen title="猫さんのプロフィール" onBack={() => back()}>
       <CatBadge cat={cat} />
       <Card>
         <Field label="名前">
@@ -122,7 +123,7 @@ export function CatProfileScreen({ catId, back }: { catId?: string; back: (msg?:
 
       <H>一覧から外す</H>
       <Card>
-        <T sub small>ホームの一覧から外します。通知もすべて止まります。記録は消えず、設定の「一覧から外した猫」から、見る・レポートを作る・一覧に戻すができます。</T>
+        <T sub small>ホームの一覧から外します。通知もすべて止まります。記録は消えず、設定の「一覧から外した猫さん」から、見る・レポートを作る・一覧に戻すができます。</T>
         <T sub small>季節の絵や動きは、設定の「演出を控えめにする」で止められます。</T>
         {confirmArchive ? (
           <ConfirmBox message={`${cat.name}ちゃんを一覧から外しますか？`} yes="外す" no="外さない" onYes={archive} onNo={() => setConfirmArchive(false)} />
@@ -139,8 +140,8 @@ export function ArchivedCatsScreen({ back, openReport }: { back: () => void; ope
   const { data, update, selectCat } = useStore();
   const cats = data.cats.filter((c) => c.archived);
   return (
-    <Screen title="一覧から外した猫" onBack={back}>
-      {cats.length === 0 ? <T sub>一覧から外した猫はいません。</T> : null}
+    <Screen title="一覧から外した猫さん" onBack={back}>
+      {cats.length === 0 ? <T sub>一覧から外した猫さんはいません。</T> : null}
       {cats.map((c) => (
         <Card key={c.id}>
           <CatBadge cat={c} />

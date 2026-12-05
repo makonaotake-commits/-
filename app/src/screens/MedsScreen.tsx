@@ -34,7 +34,7 @@ export function MedsScreen({ back, go }: { back: (msg?: string) => void; go: (r:
     update((x) => applyMedUse({ ...x, medRecords: [...x.medRecords, r] }, med.id, result));
     setMemo({ ...memo, [med.id]: '' });
     setPending(undefined);
-    setMsg(`${med.name}：${time} に「${labelOf(MED_RESULT, result)}」と記録しました`);
+    setMsg(`${med.name}：${time} に「${labelOf(MED_RESULT, result)}」と残しておきました`);
   };
 
   const recordHospital = (med: Medication) => {
@@ -43,7 +43,7 @@ export function MedsScreen({ back, go }: { back: (msg?: string) => void; go: (r:
     const r: MedRecord = { id: newId(), catId: cat.id, medId: med.id, medName: med.name, date, kind: 'hospital', memo: memo[med.id]?.trim() || undefined };
     update((x) => ({ ...x, medRecords: [...x.medRecords, r] }));
     setMemo({ ...memo, [med.id]: '' });
-    setMsg(`${med.name}：${shortDate(date)} の病院での処置を記録しました`);
+    setMsg(`${med.name}：${shortDate(date)} の病院での処置を残しておきました`);
   };
 
   const tap = (med: Medication, result: MedResult) => {

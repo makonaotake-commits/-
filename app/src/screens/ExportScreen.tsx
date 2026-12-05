@@ -69,8 +69,8 @@ export function ExportScreen({ back }: { back: () => void }) {
   return (
     <Screen title="記録の書き出し（CSV）" onBack={back}>
       <Card>
-        <Field label="猫">
-          <Choice options={[{ v: 'all', label: 'すべての猫' }, ...data.cats.map((x) => ({ v: x.id, label: x.name + (x.archived ? '（一覧から外した猫）' : '') }))]} value={catId} onChange={(v) => v && setCatId(v)} />
+        <Field label="猫さん">
+          <Choice options={[{ v: 'all', label: 'すべての猫さん' }, ...data.cats.map((x) => ({ v: x.id, label: x.name + (x.archived ? '（一覧から外した猫さん）' : '') }))]} value={catId} onChange={(v) => v && setCatId(v)} />
         </Field>
         <Field label="記録の種類">
           <Choice

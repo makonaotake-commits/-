@@ -80,17 +80,17 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
             onChange={(v) => v && set({ calmMotion: v === 'on' })}
           />
         </Field>
-        <Field label="体調の記録の入り口" more="「猫の部屋」は、ホームの部屋の器・水飲み・トイレ・猫をさわって記録します。「カード」は、今までの3枚のカードで記録します。演出を控えめにするがオンのときは、いつもカードになります。">
+        <Field label="体調の記録の入り口" more="「猫さんの部屋」は、ホームの部屋の器・水飲み・トイレ・猫さんをさわって記録します。「カード」は、今までの3枚のカードで記録します。演出を控えめにするがオンのときは、いつもカードになります。">
           <Choice
             options={[
-              { v: 'room', label: '猫の部屋' },
+              { v: 'room', label: '猫さんの部屋' },
               { v: 'cards', label: 'カード' },
             ]}
             value={st.homeEntry}
             onChange={(v) => v && set({ homeEntry: v })}
           />
         </Field>
-        <Field label="案内役の猫の質問" more="猫の部屋の下で、案内役の猫が体調の項目をひとつずつたずねます。「とばす」で次の質問へ、「きょうはここまで」で閉じられます。">
+        <Field label="案内役の猫さんの質問" more="猫さんの部屋の下で、案内役の猫さんが体調の項目をひとつずつたずねます。「とばす」で次の質問へ、「きょうはここまで」で閉じられます。">
           <Choice
             options={[
               { v: 'on', label: 'オン' },
@@ -100,7 +100,7 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
             onChange={(v) => v && set({ talk: v === 'on' })}
           />
         </Field>
-        <Field label="鈴の音と振動" more="記録したときに小さな鈴の音、猫をなでたときに弱い振動。端末の消音・マナーモードに従い、夜（22時〜7時）は鳴らしません。演出を控えめにするがオンのときも、鳴らしません。">
+        <Field label="鈴の音と振動" more="記録したときに小さな鈴の音、猫さんをなでたときに弱い振動。端末の消音・マナーモードに従い、夜（22時〜7時）は鳴らしません。演出を控えめにするがオンのときも、鳴らしません。">
           <Choice
             options={[
               { v: 'off', label: 'オフ' },
@@ -110,7 +110,7 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
             onChange={(v) => v && set({ soundHaptics: v === 'on' })}
           />
         </Field>
-        <Field label="案内役の猫の毛色" more="いつでも変えられます。初期値は「しろ」です。">
+        <Field label="案内役の猫さんの毛色" more="いつでも変えられます。初期値は「しろ」です。">
           <View style={{ flexDirection: 'row', marginBottom: 8 }}>
             <Art name="guide_peek" width={96} fur={st.guideFur} />
           </View>
@@ -134,7 +134,7 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
 
       <Section id="通知" title="通知" summary={`今日の記録のお知らせ：${st.dailyNotice.enabled ? 'オン' : 'オフ'}・通院日の前日：${st.visitNotice.enabled ? 'オン' : 'オフ'}`} open={open} setOpen={setOpen}>
         <Note>ブラウザの試作では、通知は鳴りません。ここで決めた内容は、iPhone 版の通知で使います。</Note>
-        <Field label="今日の記録のお知らせ" more="その日の体調の記録がない猫について、決めた時刻に1回だけお知らせします。同じ子に3日続けて記録がなかったときは、記録されるまでお知らせを止めます。">
+        <Field label="今日の記録のお知らせ" more="その日の体調の記録がない猫さんについて、決めた時刻に1回だけお知らせします。同じ子に3日続けて記録がなかったときは、記録されるまでお知らせを止めます。">
           <Choice
             options={[
               { v: 'off', label: '使わない' },
@@ -156,7 +156,7 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
             </View>
           ) : null}
         </Field>
-        <Field label="予定のお知らせ（通院日の前日）" more="猫のプロフィールで登録した通院日の前日にお知らせします。">
+        <Field label="予定のお知らせ（通院日の前日）" more="猫さんのプロフィールで登録した通院日の前日にお知らせします。">
           <Choice
             options={[
               { v: 'on', label: '使う' },
@@ -207,7 +207,7 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
             </View>
           ) : null}
         </Field>
-        <Field label="通知の内容を隠す" more="オンにすると、ロック画面には「ケアの時間です」だけを出し、猫の名前やお薬・補液の内容を出しません。">
+        <Field label="通知の内容を隠す" more="オンにすると、ロック画面には「ケアの時間です」だけを出し、猫さんの名前やお薬・補液の内容を出しません。">
           <Choice
             options={[
               { v: 'off', label: 'オフ' },
@@ -224,8 +224,8 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
         <Button kind="secondary" label="記録のお知らせの設定" onPress={() => go({ name: 'notices' })} />
       </Section>
 
-      <Section id="猫" title="猫" summary={archivedCount ? `一覧から外した猫：${archivedCount}匹` : '一覧から外した猫はいません'} open={open} setOpen={setOpen}>
-        <Button kind="secondary" label={`一覧から外した猫${archivedCount ? `（${archivedCount}匹）` : ''}`} onPress={() => go({ name: 'archivedCats' })} />
+      <Section id="猫さん" title="猫さん" summary={archivedCount ? `一覧から外した猫さん：${archivedCount}匹` : '一覧から外した猫さんはいません'} open={open} setOpen={setOpen}>
+        <Button kind="secondary" label={`一覧から外した猫さん${archivedCount ? `（${archivedCount}匹）` : ''}`} onPress={() => go({ name: 'archivedCats' })} />
       </Section>
 
       <Section id="記録のデータ" title="記録のデータ" summary={'書き出し・すべて消す・集計の送信'} open={open} setOpen={setOpen}>
@@ -233,7 +233,7 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
         <Button kind="secondary" label="すべての記録を消す" onPress={() => setConfirmClear(true)} />
         {confirmClear ? (
           <ConfirmBox
-            message="この端末に保存した、すべての猫と記録を消しますか？消した記録は元に戻せません。"
+            message="この端末に保存した、すべての猫さんと記録を消しますか？消した記録は元に戻せません。"
             yes="すべて消す"
             no="消さない"
             onYes={() => {
@@ -243,7 +243,7 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
             onNo={() => setConfirmClear(false)}
           />
         ) : null}
-        <Field label="使われ方の集計を送る（仮）" hint="記録の中身は送りません。いつでもオフにできます。" more="アプリを開いた回数、記録を保存した件数、レポートを作った回数などの集計だけを送ります。記録の中身（値・お薬の名前・メモ・猫の名前）や記録の種類は送りません。いつでもオフにできます。※ 試作では、送る仕組みはまだ入っていません。">
+        <Field label="使われ方の集計を送る（仮）" hint="記録の中身は送りません。いつでもオフにできます。" more="アプリを開いた回数、記録を保存した件数、レポートを作った回数などの集計だけを送ります。記録の中身（値・お薬の名前・メモ・猫さんの名前）や記録の種類は送りません。いつでもオフにできます。※ 試作では、送る仕組みはまだ入っていません。">
           <Choice
             options={[
               { v: 'on', label: 'オン' },

@@ -44,7 +44,7 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
 
   const addForm = (
     <Card>
-      <Field label="猫の名前" hint="名前だけで登録できます。">
+      <Field label="猫さんの名前" hint="名前だけで登録できます。">
         <Input value={name} onChangeText={setName} placeholder="例：むぎ" onSubmitEditing={addCat} />
       </Field>
       <Button label="登録する" onPress={addCat} disabled={!name.trim()} />
@@ -57,13 +57,13 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
   if (activeCats.length === 0) {
     return (
       <Screen title={data.cats.length === 0 ? 'はじめまして' : '今日の記録'}>
-        <T style={{ marginBottom: 16 }}>このアプリは、腎臓病の猫との毎日を記録して、獣医師に見せるためのものです。診断・判定・治療の提案はしません。</T>
+        <T style={{ marginBottom: 16 }}>腎臓病などの猫さんとの毎日を、いっしょにゆっくり残していくアプリです。残した記録は、そのまま先生に見せられます。診断や判定、治療の提案はしません。</T>
         <Note>{TEXT.vetFirst}</Note>
-        <H>猫を登録する</H>
+        <H>まずは、猫さんのお名前を教えてください</H>
         {addForm}
         <H>試作をすぐに触ってみる</H>
-        <T sub small style={{ marginBottom: 8 }}>架空の猫2匹（むぎ・こはく）と、2週間分の記録が入ります。</T>
-        {data.cats.length > 0 ? <T sub small style={{ marginBottom: 8 }}>一覧にいる猫はいません。一覧から外した猫は、設定の「一覧から外した猫」から戻せます。</T> : null}
+        <T sub small style={{ marginBottom: 8 }}>架空の猫さん2匹（むぎ・こはく）と、2週間分の記録が入ります。</T>
+        {data.cats.length > 0 ? <T sub small style={{ marginBottom: 8 }}>いま一覧にいる猫さんはいません。一覧から外した猫さんは、設定の「一覧から外した猫さん」から戻せますよ。</T> : null}
         <Button kind="secondary" label="サンプルの記録を入れる" onPress={() => replaceAll(sampleData())} />
         <Note>{TEXT.prototypeNote}</Note>
       </Screen>
@@ -130,7 +130,7 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
           trailing={
             <>
               {cat ? <RoundButton icon="settings" a11y={`${cat.name}ちゃんのプロフィール・お休み`} onPress={() => go({ name: 'catProfile', id: cat.id })} /> : null}
-              <RoundButton icon="plus" a11y="猫を追加する" onPress={() => setAdding(!adding)} />
+              <RoundButton icon="plus" a11y="猫さんを追加する" onPress={() => setAdding(!adding)} />
             </>
           }
         />
@@ -162,7 +162,7 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
         <TalkCard key={'t' + cat.id} catId={cat.id} onSaved={() => bell({ enabled: data.settings.soundHaptics, quiet })} />
       ) : null}
       {/* 何をするアプリかを1行で */}
-      <T sub style={{ textAlign: 'center', marginTop: -4, marginBottom: 16 }}>腎臓病の猫との毎日を、ゆっくり記録する。</T>
+      <T sub style={{ textAlign: 'center', marginTop: -4, marginBottom: 16 }}>{cat ? `きょうの${cat.name}ちゃんのこと、ゆっくり残していきましょう。` : '腎臓病などの猫さんとの毎日を、ゆっくり残していきましょう。'}</T>
 
       {cat ? (
         <>

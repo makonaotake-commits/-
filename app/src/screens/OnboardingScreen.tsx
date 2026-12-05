@@ -9,10 +9,12 @@ import { Button, Card, Note, T } from '../components/ui';
 import { TEXT } from '../config/labels';
 import { useStore } from '../data/store';
 
-const FLOW: { icon: IconName; label: string }[] = [
-  { icon: 'condition', label: '毎日を記録' },
-  { icon: 'review', label: 'ふりかえる' },
-  { icon: 'report', label: '先生に見せる' },
+// はじめに（1枚目）で見せる「できること」。機能の事実だけを書く（効果・判定はうたわない）
+const CAN_DO: { icon: IconName; title: string; sub: string }[] = [
+  { icon: 'condition', title: '体調を、絵をえらぶだけで残せます', sub: 'ごはん・お水・トイレ・元気さ' },
+  { icon: 'fluid', title: '補液とお薬の時間を、お知らせします', sub: 'あげたら、ひとつ押すだけで残せます' },
+  { icon: 'review', title: 'これまでの記録を、見返せます', sub: 'カレンダーと絵日記で' },
+  { icon: 'report', title: '先生に見せるレポートを作れます', sub: '体重のグラフもいっしょに' },
 ];
 
 const PAGES = [
@@ -24,16 +26,16 @@ const PAGES = [
     title: 'このアプリがしないこと',
     body: [
       '診断や判定、治療の提案はしません。',
-      '記録の内容を評価したり、良い・悪いを伝えたりしません。',
+      '残してくれた記録を、良い・悪いで評価することもしません。',
       TEXT.vetFirst,
     ],
   },
   {
     title: '記録の扱い',
     body: [
-      '記録そのものは、この端末の中だけに保存します。アカウントの登録はいりません。',
+      '記録は、この端末の中だけにしまっておきます。アカウントの登録はいりません。',
       '記録の内容を、広告に使うことはありません。',
-      'アプリを開いた回数、記録を保存した件数、レポートを作った回数などの集計だけを送ります。記録の中身（値・お薬の名前・メモ・猫の名前）や記録の種類は送りません。設定で、いつでもオフにできます。',
+      'アプリを開いた回数、記録を保存した件数、レポートを作った回数などの集計だけを送ります。記録の中身（値・お薬の名前・メモ・猫さんの名前）や記録の種類は送りません。設定で、いつでもオフにできます。',
     ],
   },
 ];
@@ -56,29 +58,21 @@ export function OnboardingScreen() {
       </T>
       {page === 0 ? (
         <>
-          <T style={{ textAlign: 'center', marginBottom: 20 }}>腎臓病の猫との毎日を、ゆっくり記録する。</T>
-          {/* 何をするアプリか：絵で3つの流れを見せる */}
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 4, marginBottom: 24 }}>
-            {FLOW.map((f, i) => (
-              <React.Fragment key={f.label}>
-                {i > 0 ? <T sub style={{ marginTop: 26 }}>›</T> : null}
-                <View style={{ alignItems: 'center', width: 104, gap: 8 }}>
-                  <View style={{ width: 72, height: 72, borderRadius: 36, borderWidth: 2, borderColor: c.borderStrong, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name={f.icon} size={36} />
-                  </View>
-                  <T small style={{ textAlign: 'center' }}>{f.label}</T>
-                </View>
-              </React.Fragment>
-            ))}
-          </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16, marginBottom: 24 }}>
-            {(['condition', 'fluid', 'med'] as IconName[]).map((n, i) => (
-              <View key={n} style={{ alignItems: 'center', gap: 4 }}>
-                <Icon name={n} size={28} />
-                <T small sub>{['体調', '補液', 'お薬'][i]}</T>
+          <T style={{ textAlign: 'center', marginBottom: 20 }}>腎臓病などの猫さんとの毎日を、いっしょにゆっくり残していきましょう。</T>
+          {/* 最初に「こんなことができるようになります」を見せる（ユーザー 2026-12-05）。機能の事実だけで、効果はうたわない */}
+          <T bold style={{ marginBottom: 12 }}>こんなことができるようになります</T>
+          {CAN_DO.map((f) => (
+            <View key={f.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: c.surface, borderWidth: 1.5, borderColor: c.border, borderRadius: 16, padding: 14, marginBottom: 10 }}>
+              <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: c.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={f.icon} size={30} />
               </View>
-            ))}
-          </View>
+              <View style={{ flex: 1 }}>
+                <T bold>{f.title}</T>
+                <T small sub>{f.sub}</T>
+              </View>
+            </View>
+          ))}
+          <View style={{ height: 12 }} />
         </>
       ) : (
         <Card>

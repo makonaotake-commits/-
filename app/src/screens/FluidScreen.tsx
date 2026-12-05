@@ -64,7 +64,7 @@ export function FluidScreen({ back, editId }: { back: (msg?: string) => void; ed
       fluids: [...x.fluids.filter((f) => f.id !== r.id), r],
       customFluidNames: name && !x.customFluidNames.includes(name) && !FLUID_NAME_CANDIDATES.includes(name) ? [...x.customFluidNames, name] : x.customFluidNames,
     }));
-    back('記録しました');
+    back(TEXT.saved);
   };
 
   const save = () => {

@@ -104,7 +104,7 @@ export function ReminderEditor({ value, onChange }: { value: Reminder; onChange:
               </View>
             ) : null}
           </Field>
-          <More text={`ロック画面に猫の名前やお薬の名前を出したくないときは、設定の「通知の内容を隠す」を使えます。${TEXT.webReminderNote}`} label="通知について" />
+          <More text={`ロック画面に猫さんの名前やお薬の名前を出したくないときは、設定の「通知の内容を隠す」を使えます。${TEXT.webReminderNote}`} label="通知について" />
         </>
       ) : null}
     </View>

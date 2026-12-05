@@ -25,6 +25,7 @@ import { ExportScreen } from './src/screens/ExportScreen';
 import { NoticesScreen } from './src/screens/NoticesScreen';
 import { ReviewScreen } from './src/screens/ReviewScreen';
 import { DiaryScreen } from './src/screens/DiaryScreen';
+import { TEXT } from './src/config/labels';
 
 type Tab = 'home' | 'review' | 'report' | 'settings';
 export type Route = {
@@ -103,7 +104,7 @@ function Main() {
   };
 
   useEffect(() => {
-    if (toast === '記録しました') bell({ enabled: data.settings.soundHaptics, quiet });
+    if (toast === TEXT.saved) bell({ enabled: data.settings.soundHaptics, quiet });
     if (!toast) return;
     const id = setTimeout(() => setToast(undefined), 5000);
     return () => clearTimeout(id);
@@ -185,7 +186,7 @@ function Main() {
           }}
         >
           {/* 記録したときの小さなしぐさ（F-29）。静かな表示・お休み中の猫では出さず、文字だけ */}
-          {toast === '記録しました' && !quiet && !currentCat?.paused ? <RecordReaction fur={data.settings.guideFur} /> : null}
+          {toast === TEXT.saved && !quiet && !currentCat?.paused ? <RecordReaction fur={data.settings.guideFur} /> : null}
           <Text style={{ fontFamily: fonts.body, color: c.text, fontSize: sizes.body, textAlign: 'center', flexShrink: 1 }}>{toast}</Text>
         </View>
       ) : null}

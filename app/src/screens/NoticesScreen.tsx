@@ -46,7 +46,7 @@ export function NoticesScreen({ back }: { back: () => void }) {
             const active = conditionActive(c, data.cats);
             return (
               <Card key={c.id}>
-                <T bold>{cat?.name ?? '（猫が見つかりません）'}</T>
+                <T bold>{cat?.name ?? '（猫さんが見つかりません）'}</T>
                 <T>{describeCondition(c)}</T>
                 <T small sub>作成日：{shortDate(c.createdAt)}</T>
                 {!active ? <T small sub>この子はお休み中か一覧から外しているため、この条件は止まっています。</T> : null}
@@ -115,7 +115,7 @@ function ConditionForm({ onSave, onCancel }: { onSave: (c: NoticeCondition) => v
   if (cats.length === 0) {
     return (
       <Card>
-        <T>条件を作れる猫がいません（お休み中や一覧から外した猫には作れません）。</T>
+        <T>条件を作れる猫さんがいません（お休み中や一覧から外した猫さんには作れません）。</T>
         <Button kind="secondary" label="閉じる" onPress={onCancel} />
       </Card>
     );
@@ -123,7 +123,7 @@ function ConditionForm({ onSave, onCancel }: { onSave: (c: NoticeCondition) => v
 
   return (
     <Card>
-      <Field label="猫">
+      <Field label="猫さん">
         <Choice options={cats.map((c) => ({ v: c.id, label: c.name }))} value={catId} onChange={(v) => v && setCatId(v)} />
       </Field>
       <Field label="記録の項目">
@@ -166,7 +166,7 @@ function ConditionForm({ onSave, onCancel }: { onSave: (c: NoticeCondition) => v
         <Button kind="secondary" label="この条件を作る" onPress={save} disabled={!ready} style={{ flex: 1 }} />
         <Button kind="secondary" label="やめる" onPress={onCancel} style={{ flex: 1 }} />
       </View>
-      {!ready ? <T small sub>猫・項目と、段階または値を選ぶと作れます。</T> : null}
+      {!ready ? <T small sub>猫さん・項目と、段階または値を選ぶと作れます。</T> : null}
     </Card>
   );
 }

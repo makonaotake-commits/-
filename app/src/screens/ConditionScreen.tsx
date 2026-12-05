@@ -123,7 +123,7 @@ export function ConditionScreen({ back, initialDate }: { back: (msg?: string) =>
     r.noticeHits = evaluateNotices(data.notices, data.cats, r);
     if (r.noticeHits.length === 0) delete r.noticeHits;
     update((x) => ({ ...x, conditions: [...x.conditions.filter((c) => c.id !== r.id), r] }));
-    back('記録しました');
+    back(TEXT.saved);
   };
 
   return (

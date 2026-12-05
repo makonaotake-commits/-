@@ -39,7 +39,7 @@ export function ReviewScreen({ go }: { go: (r: Route) => void }) {
   const [editingMed, setEditingMed] = useState<{ id: string; result?: MedResult; memo: string }>();
   const [period, setPeriod] = useState<'30' | '90' | 'all'>('30');
 
-  if (!cat) return <Screen title="振り返り"><T>猫を登録すると、ここで記録を振り返れます。</T></Screen>;
+  if (!cat) return <Screen title="振り返り"><T>猫さんを登録すると、ここでこれまでの記録を見返せますよ。</T></Screen>;
 
   const conds = data.conditions.filter((x) => x.catId === cat.id);
   const fluids = data.fluids.filter((x) => x.catId === cat.id);

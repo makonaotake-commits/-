@@ -34,7 +34,7 @@ export function DiaryScreen({ back }: { back: () => void }) {
   const cat = useCurrentCat();
   const [idx, setIdx] = useState(0);
   const [w, setW] = useState(0);
-  if (!cat) return <Screen title="絵日記" onBack={back}><T>猫を登録すると、ここに絵日記ができます。</T></Screen>;
+  if (!cat) return <Screen title="絵日記" onBack={back}><T>猫さんを登録すると、ここに絵日記ができていきますよ。</T></Screen>;
 
   const fur = data.settings.guideFur;
   const stopFrom = isPaused(cat) ? cat.paused?.since : undefined;
@@ -61,7 +61,7 @@ export function DiaryScreen({ back }: { back: () => void }) {
     return (
       <Screen title="絵日記" onBack={back}>
         <CatBadge cat={cat} />
-        <T style={{ marginTop: 12 }}>記録をつけた日が、ここに1枚ずつ並びます。</T>
+        <T style={{ marginTop: 12 }}>記録を残した日が、ここに1枚ずつ増えていきますよ。</T>
       </Screen>
     );
   }

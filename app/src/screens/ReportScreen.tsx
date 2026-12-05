@@ -56,7 +56,7 @@ export function ReportScreen({ catId, onBack }: { catId?: string; onBack?: () =>
   const [pdfError, setPdfError] = useState(false);
   const to = nowParts().date;
 
-  if (!cat) return <Screen title="獣医師に見せるレポート"><T>猫を登録すると、レポートを作れます。</T></Screen>;
+  if (!cat) return <Screen title="獣医師に見せるレポート"><T>猫さんを登録すると、先生に見せるレポートを作れますよ。</T></Screen>;
 
   const allConds = data.conditions.filter((c) => c.catId === cat.id);
   const allDates = [

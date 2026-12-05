@@ -15,6 +15,7 @@ import { purr } from '../feel/feedback';
 import type { FurColor } from '../data/store';
 import { AnswerSheet, SheetKind } from './AnswerSheet';
 import { T } from './ui';
+import { TEXT } from '../config/labels';
 
 type SpotKey = 'bed' | 'window' | 'groom' | 'stretch' | 'shelf' | 'lookup' | 'appetite' | 'water' | 'toilet';
 // 場所の点。しぐさの中身の座標で、地面の中央（60,80）をこの点に合わせ、倍率 s をかける
@@ -224,7 +225,7 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
           </>
         ) : null}
       </View>
-      <T small sub style={{ textAlign: 'center', marginTop: 6, minHeight: 22 }}>{done ? '記録しました' : ' '}</T>
+      <T small sub style={{ textAlign: 'center', marginTop: 6, minHeight: 22 }}>{done ? TEXT.saved : ' '}</T>
       <AnswerSheet
         kind={sheet}
         catId={catId}
