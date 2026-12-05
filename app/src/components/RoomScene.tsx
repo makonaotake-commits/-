@@ -7,7 +7,7 @@
 // - 器では食べる・飲む姿にせず、器の後ろにすわる（E-3）
 // - 演出を控えめにする・OS の動きを減らす設定・お休み中／一覧から外した猫では、この部屋を出さない（ホームが静かな絵と3枚カードになる。EX-4・EX-5）
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, PanResponder, Pressable, View } from 'react-native';
+import { Animated, Easing, PanResponder, Pressable, useWindowDimensions, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { artViewBox, artXml } from '../art/Art';
 import { useColors, useScheme } from '../config/useTheme';
@@ -66,6 +66,8 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
   const dark = useScheme() === 'dark';
   const [w, setW] = useState(0);
   const k = w / 360;
+  // 幅 360 未満の画面（iPhone SE など）では、部屋を画面の端近くまで広げて、物を小さくしすぎない
+  const narrow = useWindowDimensions().width < 360;
   const now = new Date();
   const day = dayNumber(now);
   const season = seasonKey(now.getMonth() + 1);
@@ -125,6 +127,7 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
     later(() => setSquint(false), 900);
   };
   const dist = useRef(0);
+  const last = useRef({ x: 0, y: 0 });
   const pan = useMemo(
     () =>
       PanResponder.create({
@@ -132,9 +135,12 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
         onMoveShouldSetPanResponder: () => true,
         onPanResponderGrant: () => {
           dist.current = 0;
+          last.current = { x: 0, y: 0 };
         },
         onPanResponderMove: (_e, g) => {
-          dist.current = Math.abs(g.dx) + Math.abs(g.dy);
+          // なでた道のりを足していく（行ったり来たりの短い動きでも、なでたと分かるように）
+          dist.current += Math.abs(g.dx - last.current.x) + Math.abs(g.dy - last.current.y);
+          last.current = { x: g.dx, y: g.dy };
           if (dist.current > 24) petStart();
         },
         onPanResponderRelease: () => {
@@ -166,12 +172,16 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
   // 押せる範囲（部屋の座標）
   const hit = (x: number, y: number, ww: number, hh: number) => ({ position: 'absolute' as const, left: x * k, top: y * k, width: ww * k, height: hh * k, borderRadius: 12 });
   // 猫の押せる範囲。小さく描く場所（棚の上）でも、指で押せる大きさを保つ
+  // 幅・高さとも 56 以上（画面の幅が狭いときも、なでる・押すが小さくならない）。中心は猫のまま
   const hs = Math.max(scale, 0.85);
-  const catLeft = Animated.multiply(Animated.add(pos.x, -40 * hs), k);
-  const catTop = Animated.multiply(Animated.add(pos.y, -62 * hs), k);
+  const MIN = 56;
+  const catW = Math.max(80 * hs * k, MIN);
+  const catH = Math.max(64 * hs * k, MIN);
+  const catLeft = Animated.add(Animated.multiply(pos.x, k), -catW / 2);
+  const catTop = Animated.add(Animated.multiply(Animated.add(pos.y, -30 * hs), k), -catH / 2);
 
   return (
-    <View style={{ marginBottom: 12 }}>
+    <View style={{ marginBottom: 12, marginHorizontal: narrow ? -14 : 0 }}>
       <View
         onLayout={(e) => setW(e.nativeEvent.layout.width)}
         style={{ width: '100%', aspectRatio: 3 / 2, borderRadius: 24, backgroundColor: dark ? '#262019' : '#F6EEDF', borderWidth: 2, borderColor: c.border, overflow: 'hidden' }}
@@ -207,7 +217,7 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
               accessibilityRole="button"
               accessibilityLabel={`${catName}（元気さ）。なでることもできます`}
               onAccessibilityTap={() => setSheet('energy')}
-              style={{ position: 'absolute', left: catLeft, top: catTop, width: 80 * hs * k, height: 64 * hs * k }}
+              style={{ position: 'absolute', left: catLeft, top: catTop, width: catW, height: catH }}
             />
           </>
         ) : null}
