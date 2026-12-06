@@ -20,9 +20,13 @@ import { PIC_APPETITE, PIC_CLUMP, PIC_WATER, picEnergy, SHORT_APPETITE, SHORT_EN
 const COPY_FIELDS = ['appetite', 'water', 'waterMl', 'urineCount', 'urineClump', 'vomitCount', 'stoolCount', 'stoolState', 'energy', 'weightKg'] as const;
 type CopyField = (typeof COPY_FIELDS)[number];
 
+// 「4,2」「4、2」は小数点として読む（以前は「42」になっていた）。「kg」などの単位は外す。
+// 数字として読めないとき（「4.2.1」など）は undefined にして、保存の前に知らせる
 function parseWeight(t: string): number | undefined {
-  const n = Number(t.normalize('NFKC').replace(/[^\d.]/g, ''));
-  if (!t.trim() || !isFinite(n) || n <= 0) return undefined;
+  const s = t.normalize('NFKC').trim().replace(/[,、]/g, '.').replace(/\s*(kg|ｋｇ|キロ)$/i, '');
+  if (!/^\d+(\.\d+)?$|^\.\d+$/.test(s)) return undefined;
+  const n = Number(s);
+  if (!isFinite(n) || n <= 0) return undefined;
   return Math.round(n * 100) / 100;
 }
 
@@ -104,10 +108,11 @@ export function ConditionScreen({ back, initialDate }: { back: (msg?: string) =>
   };
 
   const weight = parseWeight(weightText);
+  const weightBad = !!weightText.trim() && weight === undefined;
   const hasAny = COPY_FIELDS.some((f) => (f === 'weightKg' ? weight !== undefined : rec[f] !== undefined)) || !!rec.memo?.trim();
 
   const save = () => {
-    if (!cat || !hasAny) return;
+    if (!cat || !hasAny || weightBad) return;
     const t = nowParts().time;
     const r: ConditionRecord = {
       ...(rec as ConditionRecord),
@@ -216,9 +221,11 @@ export function ConditionScreen({ back, initialDate }: { back: (msg?: string) =>
                   keyboardType="decimal-pad"
                   placeholder="例：3.45"
                   style={{ width: 160 }}
+                  accessibilityLabel="体重（kg）"
                 />
                 <T>kg</T>
               </View>
+              {weightBad ? <T small sub>{TEXT.weightFormat}</T> : null}
               {prevWeight ? (
                 <Button
                   kind="quiet"
@@ -242,8 +249,8 @@ export function ConditionScreen({ back, initialDate }: { back: (msg?: string) =>
         {card > 0 ? <Button kind="secondary" label="‹ 前のカード" onPress={() => setCard(card - 1)} style={{ flex: 1 }} /> : null}
         {card < CARDS.length - 1 ? <Button kind="secondary" label="次のカード ›" onPress={() => setCard(card + 1)} style={{ flex: 1 }} /> : null}
       </View>
-      <Button label="保存する" onPress={save} disabled={!hasAny} />
-      {!hasAny ? <T small sub>1つ入力すると保存できます。</T> : null}
+      <Button label="保存する" onPress={save} disabled={!hasAny || weightBad} />
+      {!hasAny ? <T small sub>1つ入力すると保存できます。</T> : weightBad ? <T small sub>{TEXT.weightFormat}</T> : null}
     </Screen>
   );
 }

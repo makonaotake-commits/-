@@ -213,6 +213,12 @@ export function nowParts() {
   const d = new Date();
   return { date: toDateStr(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
 }
+/** 「8:30」「08：30」などを「08:30」にする。読めないとき・24時以降などは undefined */
+export function parseTime(t: string): string | undefined {
+  const m = /^(\d{1,2})[:：](\d{2})$/.exec(t.trim().normalize('NFKC'));
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return undefined;
+  return `${pad(Number(m[1]))}:${m[2]}`;
+}
 export function shortDate(date: string) {
   const [, m, d] = date.split('-');
   return `${Number(m)}/${Number(d)}`;

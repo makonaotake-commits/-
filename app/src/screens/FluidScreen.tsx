@@ -9,7 +9,7 @@ import { Button, Card, CatBadge, Choice, Field, H, Input, Note, T, useCurrentCat
 import { FLUID_STATE, TEXT } from '../config/labels';
 import { FLUID_CONFIRM_ABOVE_ML, FLUID_NAME_CANDIDATES, FLUID_SIDES, FLUID_SITES } from '../config/vetValues';
 import { searchCandidates } from '../data/drugs';
-import { applyFluidUse, FluidRecord, newId, nowParts, shortDate, Stock, stockLow, useStore } from '../data/store';
+import { applyFluidUse, FluidRecord, newId, nowParts, parseTime, shortDate, Stock, stockLow, useStore } from '../data/store';
 import { StockEditor } from '../components/StockEditor';
 
 export function FluidScreen({ back, editId }: { back: (msg?: string) => void; editId?: string }) {
@@ -54,11 +54,13 @@ export function FluidScreen({ back, editId }: { back: (msg?: string) => void; ed
   const suggestions = searchCandidates(fluidName, nameOptions, (x) => [x], (x) => x).filter((x) => x !== fluidName);
 
   const hasAny = ml !== undefined || !!site || !!state || !!fluidName.trim() || !!memo.trim();
+  const okTime = parseTime(time);
 
   const doSave = () => {
     if (!cat) return;
     const name = fluidName.trim() || undefined;
-    const r: FluidRecord = { id: editing?.id ?? newId(), catId: cat.id, date, time, ml, site, side, fluidName: name, state, memo: memo.trim() || undefined };
+    if (!okTime) return;
+    const r: FluidRecord = { id: editing?.id ?? newId(), catId: cat.id, date, time: okTime, ml, site, side, fluidName: name, state, memo: memo.trim() || undefined };
     update((x) => ({
       ...(editing ? x : applyFluidUse(x, cat.id)),
       fluids: [...x.fluids.filter((f) => f.id !== r.id), r],
@@ -68,7 +70,7 @@ export function FluidScreen({ back, editId }: { back: (msg?: string) => void; ed
   };
 
   const save = () => {
-    if (!hasAny) return;
+    if (!hasAny || !okTime) return;
     if (ml !== undefined && ml > FLUID_CONFIRM_ABOVE_ML) return setConfirmBig(true);
     doSave();
   };
@@ -81,8 +83,9 @@ export function FluidScreen({ back, editId }: { back: (msg?: string) => void; ed
       <DateStepper date={date} onChange={setDate} max={now.date} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 }}>
         <T>時刻</T>
-        <Input value={time} onChangeText={setTime} style={{ width: 120 }} />
+        <Input value={time} onChangeText={setTime} style={{ width: 120 }} accessibilityLabel="時刻" />
       </View>
+      {!okTime ? <T small sub>{TEXT.timeFormat}</T> : null}
 
       <Card style={{ marginTop: 16 }}>
         <Field label="量（mL）" hint={prevMl ? `前回 ${prevMl.ml} mL（${shortDate(prevMl.date)}）・量が変わったら、ここで直せます` : TEXT.fluidAmountHint}>
@@ -143,8 +146,8 @@ export function FluidScreen({ back, editId }: { back: (msg?: string) => void; ed
         />
       ) : (
         <>
-          <Button label="保存する" onPress={save} disabled={!hasAny} />
-          {!hasAny ? <T small sub>1つ入力すると保存できます。</T> : null}
+          <Button label="保存する" onPress={save} disabled={!hasAny || !okTime} />
+          {!hasAny ? <T small sub>1つ入力すると保存できます。</T> : !okTime ? <T small sub>{TEXT.timeFormat}</T> : null}
         </>
       )}
 

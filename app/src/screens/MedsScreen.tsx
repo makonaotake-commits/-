@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { ConfirmBox, DateStepper, Screen } from '../components/Screen';
 import { Button, Card, CatBadge, H, Input, Note, T, useCurrentCat } from '../components/ui';
 import { labelOf, MED_RESULT, TEXT } from '../config/labels';
-import { applyMedUse, MedRecord, MedResult, Medication, newId, nowParts, shortDate, stockLow, useStore } from '../data/store';
+import { applyMedUse, MedRecord, MedResult, Medication, newId, nowParts, parseTime, shortDate, stockLow, useStore } from '../data/store';
 import type { Route } from '../../App';
 
 function slotOf(time: string) {
@@ -14,6 +14,8 @@ function slotOf(time: string) {
   return '夜';
 }
 const slotWord: Record<string, string> = { 朝: '今朝', 昼: '今日の昼', 夕方: '今日の夕方', 夜: '今夜' };
+/** 二重投与の確かめの言い方。今日なら「今朝」など、ほかの日は「12/5の朝」 */
+const slotLabel = (date: string, time: string, today: string) => (date === today ? slotWord[slotOf(time)] : `${shortDate(date)}の${slotOf(time)}`);
 
 export function MedsScreen({ back, go }: { back: (msg?: string) => void; go: (r: Route) => void }) {
   const { data, update } = useStore();
@@ -26,15 +28,20 @@ export function MedsScreen({ back, go }: { back: (msg?: string) => void; go: (r:
   const [msg, setMsg] = useState<string>();
   const today = nowParts().date;
   const [hospDate, setHospDate] = useState<Record<string, string>>({});
+  // 自宅で与えたお薬の日付・時刻（初期値は今。あとから記録するときに直せる）
+  const [homeDate, setHomeDate] = useState(today);
+  const [homeTime, setHomeTime] = useState(nowParts().time);
+  const okTime = parseTime(homeTime);
 
   const record = (med: Medication, result: MedResult) => {
-    if (!cat) return;
-    const { date, time } = nowParts();
+    if (!cat || !okTime) return;
+    const date = homeDate;
+    const time = okTime;
     const r: MedRecord = { id: newId(), catId: cat.id, medId: med.id, medName: med.name, date, time, kind: 'home', result, memo: memo[med.id]?.trim() || undefined };
     update((x) => applyMedUse({ ...x, medRecords: [...x.medRecords, r] }, med.id, result));
     setMemo({ ...memo, [med.id]: '' });
     setPending(undefined);
-    setMsg(`${med.name}：${time} に「${labelOf(MED_RESULT, result)}」と残しておきました`);
+    setMsg(`${med.name}：${date === today ? '' : shortDate(date) + ' '}${time} に「${labelOf(MED_RESULT, result)}」と残しておきました`);
   };
 
   const recordHospital = (med: Medication) => {
@@ -47,7 +54,9 @@ export function MedsScreen({ back, go }: { back: (msg?: string) => void; go: (r:
   };
 
   const tap = (med: Medication, result: MedResult) => {
-    const { date, time } = nowParts();
+    if (!okTime) return;
+    const date = homeDate;
+    const time = okTime;
     const existing = data.medRecords
       .filter((r) => r.medId === med.id && r.date === date && r.result === 'ok' && r.time && slotOf(r.time) === slotOf(time))
       .sort((a, b) => ((a.time ?? '') < (b.time ?? '') ? 1 : -1))[0];
@@ -60,6 +69,16 @@ export function MedsScreen({ back, go }: { back: (msg?: string) => void; go: (r:
       <CatBadge cat={cat} />
       {msg ? <Note>{msg}</Note> : null}
       <H>自宅で与えたお薬</H>
+      {homeMeds.length > 0 ? (
+        <>
+          <DateStepper date={homeDate} onChange={setHomeDate} max={today} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, marginBottom: 12 }}>
+            <T>時刻</T>
+            <Input value={homeTime} onChangeText={setHomeTime} style={{ width: 120 }} accessibilityLabel="お薬を与えた時刻" />
+          </View>
+          {!okTime ? <T small sub style={{ marginBottom: 12 }}>{TEXT.timeFormat}</T> : null}
+        </>
+      ) : null}
       {homeMeds.length === 0 ? (
         <Card>
           <T>お薬リストに、まだお薬がありません。</T>
@@ -67,7 +86,7 @@ export function MedsScreen({ back, go }: { back: (msg?: string) => void; go: (r:
         </Card>
       ) : (
         homeMeds.map((m) => {
-          const recs = data.medRecords.filter((r) => r.medId === m.id && r.date === today).sort((a, b) => (a.time ?? '').localeCompare(b.time ?? ''));
+          const recs = data.medRecords.filter((r) => r.medId === m.id && r.date === homeDate && r.kind !== 'hospital').sort((a, b) => (a.time ?? '').localeCompare(b.time ?? ''));
           return (
             <Card key={m.id}>
               <T bold style={{ fontSize: 20 }}>{m.name}</T>
@@ -80,12 +99,12 @@ export function MedsScreen({ back, go }: { back: (msg?: string) => void; go: (r:
               ) : null}
               {recs.length > 0 ? (
                 <T small sub style={{ marginTop: 4 }}>
-                  今日の記録：{recs.map((r) => `${r.time} ${labelOf(MED_RESULT, r.result)}`).join('、')}
+                  {homeDate === today ? '今日の記録' : `${shortDate(homeDate)}の記録`}：{recs.map((r) => `${r.time} ${labelOf(MED_RESULT, r.result)}`).join('、')}
                 </T>
               ) : null}
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 }}>
                 {MED_RESULT.map((o) => (
-                  <Button key={o.v} kind="secondary" label={o.label} onPress={() => tap(m, o.v)} style={{ flexGrow: 1, flexBasis: '45%' }} />
+                  <Button key={o.v} kind="secondary" label={o.label} onPress={() => tap(m, o.v)} disabled={!okTime} style={{ flexGrow: 1, flexBasis: '45%' }} />
                 ))}
               </View>
               {memoOpen[m.id] || memo[m.id] ? (
@@ -95,7 +114,7 @@ export function MedsScreen({ back, go }: { back: (msg?: string) => void; go: (r:
               )}
               {pending?.med.id === m.id && pending.existing.time ? (
                 <ConfirmBox
-                  message={`${slotWord[slotOf(pending.existing.time)]} ${pending.existing.time} に「飲めた」と記録済みです。`}
+                  message={`${slotLabel(pending.existing.date, pending.existing.time, today)} ${pending.existing.time} に「飲めた」と記録済みです。`}
                   yes="それでも記録する"
                   no="やめる"
                   onYes={() => record(pending.med, pending.result)}
