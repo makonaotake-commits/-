@@ -11,8 +11,10 @@ import { DRUG_LIST_VERSION } from '../data/drugs';
 import { ABOUT_TEXT, CONTACT_EMAIL, CORRECTIONS } from '../config/about';
 import { LICENSES } from '../data/licenses';
 import { dailyNoticeStopped } from '../notifications/plan';
-import { emptyData, nowParts, sampleData, Settings, toDateStr, useStore } from '../data/store';
+import { Data, emptyData, nowParts, sampleData, Settings, toDateStr, useStore } from '../data/store';
 import type { Route } from '../../App';
+import { backupFileName, makeBackup, parseBackup } from '../backup/format';
+import { pickBackupFile, saveBackupFile } from '../backup/io';
 
 function validTime(t: string) {
   const m = /^(\d{1,2})[:：](\d{2})$/.exec(t.trim().normalize('NFKC'));
@@ -21,7 +23,30 @@ function validTime(t: string) {
 }
 
 export function SettingsScreen({ go, openSection }: { go: (r: Route) => void; openSection?: string }) {
-  const { data, update, replaceAll } = useStore();
+  const { data, update, replaceAll, restoreAll } = useStore();
+  // バックアップ（F-09）：読み込む前に、置き換えてよいかを確かめる
+  const [restoring, setRestoring] = useState<{ data: Data; cats: number; records: number }>();
+  const [backupMsg, setBackupMsg] = useState<string>();
+  const exportBackup = async () => {
+    setBackupMsg(undefined);
+    try {
+      await saveBackupFile(backupFileName(), makeBackup(data));
+    } catch {
+      setBackupMsg('書き出せませんでした。もう一度ためしてみてくださいね。');
+    }
+  };
+  const importBackup = async () => {
+    setBackupMsg(undefined);
+    try {
+      const text = await pickBackupFile();
+      if (text === undefined) return;
+      const r = parseBackup(text);
+      if (!r.ok) setBackupMsg(r.reason);
+      else setRestoring({ data: r.data, cats: r.cats, records: r.records });
+    } catch {
+      setBackupMsg('ファイルを読めませんでした。');
+    }
+  };
   const st = data.settings;
   const [openLicense, setOpenLicense] = useState<string>();
   // 開いている項目（1つだけ開く。画面は切りかえない）
@@ -228,7 +253,27 @@ export function SettingsScreen({ go, openSection }: { go: (r: Route) => void; op
         <Button kind="secondary" label={`一覧から外した猫さん${archivedCount ? `（${archivedCount}匹）` : ''}`} onPress={() => go({ name: 'archivedCats' })} />
       </Section>
 
-      <Section id="記録のデータ" title="記録のデータ" summary={'書き出し・すべて消す・集計の送信'} open={open} setOpen={setOpen}>
+      <Section id="記録のデータ" title="記録のデータ" summary={'バックアップ・書き出し・すべて消す・集計の送信'} open={open} setOpen={setOpen}>
+        <T bold style={{ marginTop: 4 }}>バックアップ</T>
+        <T small>{TEXT.backupWhy}</T>
+        <T small sub style={{ marginTop: 4 }}>{TEXT.backupExportNote}</T>
+        <Button kind="secondary" label="バックアップを書き出す" onPress={exportBackup} />
+        <Button kind="secondary" label="バックアップから戻す" onPress={importBackup} />
+        {backupMsg ? <T small>{backupMsg}</T> : null}
+        {restoring ? (
+          <ConfirmBox
+            message={TEXT.backupImportConfirm(restoring.cats, restoring.records)}
+            yes="置き換える"
+            no="やめる"
+            onYes={() => {
+              restoreAll(restoring.data);
+              setRestoring(undefined);
+              setBackupMsg(TEXT.backupRestored);
+            }}
+            onNo={() => setRestoring(undefined)}
+          />
+        ) : null}
+        <T bold style={{ marginTop: 12 }}>そのほか</T>
         <Button kind="secondary" label="記録を書き出す（CSV）" onPress={() => go({ name: 'export' })} />
         <Button kind="secondary" label="すべての記録を消す" onPress={() => setConfirmClear(true)} />
         {confirmClear ? (

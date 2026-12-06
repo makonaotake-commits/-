@@ -232,6 +232,8 @@ type Ctx = {
   selectCat: (id: string) => void;
   update: (fn: (d: Data) => Data) => void;
   replaceAll: (d: Data) => void;
+  /** バックアップから戻す：設定も含めて、すべてをファイルの内容に置き換える（F-09） */
+  restoreAll: (d: Data) => void;
 };
 
 const StoreContext = createContext<Ctx | null>(null);
@@ -275,8 +277,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setSelectedCatId(d.cats.find((c) => !c.archived)?.id);
   }, []);
 
+  const restoreAll = useCallback((d: Data) => {
+    setData({ ...d, settings: { ...d.settings, onboarded: true } });
+    setSelectedCatId(d.cats.find((c) => !c.archived)?.id);
+  }, []);
+
   const value = useMemo(
-    () => ({ data, loaded, saveFailed, selectedCatId, selectCat: setSelectedCatId, update, replaceAll }),
+    () => ({ data, loaded, saveFailed, selectedCatId, selectCat: setSelectedCatId, update, replaceAll, restoreAll }),
     [data, loaded, saveFailed, selectedCatId, update, replaceAll],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
