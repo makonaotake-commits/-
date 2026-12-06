@@ -261,6 +261,9 @@ export function SettingsScreen({ go, openSection }: { go: (r: Route) => void; op
         <Button kind="secondary" label="バックアップから戻す" onPress={importBackup} />
         {backupMsg ? <T small>{backupMsg}</T> : null}
         {restoring ? (
+          <>
+          <T small style={{ marginTop: 8 }}>{TEXT.backupBeforeRestore}</T>
+          <Button kind="secondary" label="今の記録を書き出しておく" onPress={exportBackup} />
           <ConfirmBox
             message={TEXT.backupImportConfirm(restoring.cats, restoring.records)}
             yes="置き換える"
@@ -272,6 +275,7 @@ export function SettingsScreen({ go, openSection }: { go: (r: Route) => void; op
             }}
             onNo={() => setRestoring(undefined)}
           />
+          </>
         ) : null}
         <T bold style={{ marginTop: 12 }}>そのほか</T>
         <Button kind="secondary" label="記録を書き出す（CSV）" onPress={() => go({ name: 'export' })} />

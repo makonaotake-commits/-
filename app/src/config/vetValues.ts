@@ -27,5 +27,6 @@ export const FLUID_NAME_CANDIDATES: string[] = [
 export const SNOOZE_MINUTES = 30;
 
 /** 体重が前回の記録からこの幅（kg）以上ちがうとき、保存の前に「この値で保存しますか？」と確かめる（打ちまちがいの確認。良し悪しは言わない）。
+ * 打ちまちがいの確かめだけに使う。臨床的な基準ではなく、画面に出さない。お知らせ（F-27）にも使わない（ロシアン W-2）。
  * 仮の値（ユーザー＝監修獣医師に確認中。2026-12-06） */
 export const WEIGHT_CONFIRM_DIFF_KG = 1.0;
