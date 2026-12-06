@@ -48,3 +48,4 @@
 - [第1弾の形と期間 確認シート](plan2.html)（[公開ページ](https://claude.ai/artifact/N1uni3V11utzw7k3WoV8mM)）
 - [猫の日の出し方 確認シート](catday.html)（[公開ページ](https://claude.ai/artifact/FkN8NV8MhLDYmEfqtqDrHt)）
 - [Instagram の新しい日程 確認シート](ig_cal.html)（[公開ページ](https://claude.ai/artifact/7f2MCECiJ2fn3iexD43KJv)）
+- [点検で見つかったこと 確認シート](ux_fix.html)（[公開ページ](https://claude.ai/artifact/5JU1YNEFx6dmiZHmjWapXK)）
