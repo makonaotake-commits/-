@@ -237,7 +237,9 @@ export function HomeScreen({ go }: { go: (r: Route) => void }) {
 
       {!data.settings.dailyNoticeIntroShown && !data.settings.dailyNotice.enabled ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 20 }}>
-          <T small sub style={{ flex: 1 }}>記録がない日に、決めた時刻にお知らせすることもできます（設定）。</T>
+          <Pressable accessibilityRole="link" accessibilityLabel="記録がない日に、決めた時刻にお知らせすることもできます。設定の通知を開く" onPress={() => go({ name: 'settings', id: '通知' })} style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}>
+            <T small sub>記録がない日に、決めた時刻にお知らせすることもできます（設定）。</T>
+          </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="この案内を閉じる" onPress={() => update((x) => ({ ...x, settings: { ...x.settings, dailyNoticeIntroShown: true } }))} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
             <T sub>×</T>
           </Pressable>

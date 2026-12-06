@@ -4,7 +4,8 @@ import { CountQuestion, ScaleQuestion } from '../components/QuizInputs';
 import { AmountPicture, Icon, IconName } from '../components/Icons';
 import { AnswerArt, Art } from '../art/Art';
 import Svg, { Circle } from 'react-native-svg';
-import { DateStepper, Screen } from '../components/Screen';
+import { ConfirmBox, DateStepper, Screen } from '../components/Screen';
+import { WEIGHT_CONFIRM_DIFF_KG } from '../config/vetValues';
 import { useColors } from '../config/useTheme';
 import { Button, Card, CatBadge, Choice, Counter, Field, Input, Note, Phrases, T, useCurrentCat } from '../components/ui';
 import { APPETITE, ENERGY, STOOL_STATE, TEXT, URINE_CLUMP, WATER } from '../config/labels';
@@ -111,15 +112,23 @@ export function ConditionScreen({ back, initialDate }: { back: (msg?: string) =>
   const weightBad = !!weightText.trim() && weight === undefined;
   const hasAny = COPY_FIELDS.some((f) => (f === 'weightKg' ? weight !== undefined : rec[f] !== undefined)) || !!rec.memo?.trim();
 
-  const save = () => {
+  // 体重が前回から大きくちがうときは、保存の前に確かめる（打ちまちがいの確認。良し悪しは言わない。F-03）
+  const [confirmWeight, setConfirmWeight] = useState(false);
+  const weightFar = weight !== undefined && prevWeight?.weightKg !== undefined && Math.abs(weight - prevWeight.weightKg) >= WEIGHT_CONFIRM_DIFF_KG;
+  const save = (force = false) => {
     if (!cat || !hasAny || weightBad) return;
+    if (weightFar && !force) {
+      setConfirmWeight(true);
+      return;
+    }
     const t = nowParts().time;
     const r: ConditionRecord = {
       ...(rec as ConditionRecord),
       id: existing?.id ?? newId(),
       catId: cat.id,
       date,
-      time: existing?.time ?? t,
+      // 過去の日の体調は日付だけ（時刻は正確でないため記録しない。F-03 2026-12-06）
+      time: existing?.time ?? (date === today ? t : ''),
       weightKg: weight,
       memo: rec.memo?.trim() || undefined,
       copiedFields: (rec.copiedFields ?? []).filter((f) => (f === 'weightKg' ? weight !== undefined && weight === prev?.weightKg : true)),
@@ -249,7 +258,22 @@ export function ConditionScreen({ back, initialDate }: { back: (msg?: string) =>
         {card > 0 ? <Button kind="secondary" label="‹ 前のカード" onPress={() => setCard(card - 1)} style={{ flex: 1 }} /> : null}
         {card < CARDS.length - 1 ? <Button kind="secondary" label="次のカード ›" onPress={() => setCard(card + 1)} style={{ flex: 1 }} /> : null}
       </View>
-      <Button label="保存する" onPress={save} disabled={!hasAny || weightBad} />
+      {confirmWeight && weight !== undefined && prevWeight?.weightKg !== undefined ? (
+        <ConfirmBox
+          message={TEXT.weightConfirm(prevWeight.weightKg.toFixed(2), shortDate(prevWeight.date), weight.toFixed(2))}
+          yes={TEXT.weightConfirmYes}
+          no={TEXT.weightConfirmNo}
+          onYes={() => {
+            setConfirmWeight(false);
+            save(true);
+          }}
+          onNo={() => {
+            setConfirmWeight(false);
+            setCard(2);
+          }}
+        />
+      ) : null}
+      <Button label="保存する" onPress={() => save()} disabled={!hasAny || weightBad} />
       {!hasAny ? <T small sub>1つ入力すると保存できます。</T> : weightBad ? <T small sub>{TEXT.weightFormat}</T> : null}
     </Screen>
   );

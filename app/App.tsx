@@ -131,7 +131,7 @@ function Main() {
       screen = <ReportScreen />;
       break;
     case 'settings':
-      screen = <SettingsScreen go={go} />;
+      screen = <SettingsScreen key={route.id ?? 'settings'} go={go} openSection={route.id} />;
       break;
     case 'review':
       screen = <ReviewScreen go={go} />;

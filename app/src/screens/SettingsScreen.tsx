@@ -20,12 +20,12 @@ function validTime(t: string) {
   return `${Number(m[1]) < 10 ? '0' + Number(m[1]) : m[1]}:${m[2]}`;
 }
 
-export function SettingsScreen({ go }: { go: (r: Route) => void }) {
+export function SettingsScreen({ go, openSection }: { go: (r: Route) => void; openSection?: string }) {
   const { data, update, replaceAll } = useStore();
   const st = data.settings;
   const [openLicense, setOpenLicense] = useState<string>();
   // 開いている項目（1つだけ開く。画面は切りかえない）
-  const [open, setOpen] = useState<string>();
+  const [open, setOpen] = useState<string | undefined>(openSection);
   const [confirmClear, setConfirmClear] = useState(false);
   const [qStart, setQStart] = useState(st.quietHours.start);
   const [qEnd, setQEnd] = useState(st.quietHours.end);

@@ -6,7 +6,7 @@ import { NoticeLine } from '../components/NoticeLine';
 import { ConfirmBox, Screen } from '../components/Screen';
 import { Button, Card, CatSwitcher, Choice, H, Input, T, useCurrentCat } from '../components/ui';
 import { WeightChart } from '../components/WeightChart';
-import { APPETITE, ENERGY, FLUID_STATE, labelOf, MED_RESULT, STOOL_STATE, WATER } from '../config/labels';
+import { APPETITE, ENERGY, FLUID_STATE, labelOf, MED_RESULT, STOOL_STATE, TEXT, WATER } from '../config/labels';
 import { fonts } from '../config/theme';
 import { useColors, useSizes } from '../config/useTheme';
 import { ConditionRecord, MedResult, nowParts, pad, shortDate, toDateStr, useStore } from '../data/store';
@@ -231,6 +231,7 @@ export function ReviewScreen({ go }: { go: (r: Route) => void }) {
         />
         <View style={{ height: 12 }} />
         <WeightChart points={weightPts} from={from} to={today} />
+        {weightAll.length === 0 ? <T small sub style={{ marginTop: 8 }}>{TEXT.weightHowTo}</T> : null}
       </Card>
       <T small sub>記録した日に、小さな葉っぱが付きます。{shortDate(today)} より先の日は選べません。</T>
     </Screen>

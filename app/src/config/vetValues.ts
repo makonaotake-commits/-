@@ -25,3 +25,7 @@ export const FLUID_NAME_CANDIDATES: string[] = [
 
 /** 「あとで」を押したときに延ばす分数（F-06。仮） */
 export const SNOOZE_MINUTES = 30;
+
+/** 体重が前回の記録からこの幅（kg）以上ちがうとき、保存の前に「この値で保存しますか？」と確かめる（打ちまちがいの確認。良し悪しは言わない）。
+ * 仮の値（ユーザー＝監修獣医師に確認中。2026-12-06） */
+export const WEIGHT_CONFIRM_DIFF_KG = 1.0;

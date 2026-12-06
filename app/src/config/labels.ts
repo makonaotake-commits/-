@@ -77,5 +77,11 @@ export const TEXT = {
   prototypeNote: 'これは試作です。記録はこのブラウザの中だけに保存され、外部には送られません。',
   // 入力の形を伝えるだけの文（2026-12-06 追加。ロシアンのレビュー待ち）
   timeFormat: '時刻は「8:30」のように入れてくださいね。',
+  // 体重が前回から大きくちがうときの確認（B。打ちまちがいの確認だけ。良し悪しは言わない）。ロシアンの確認対象
+  weightConfirm: (prevKg: string, prevDate: string, kg: string) => `前回（${prevDate}）の ${prevKg} kg とくらべて、ずいぶんちがう値です。${kg} kg で保存しますか？`,
+  weightConfirmYes: 'この値で保存する',
+  weightConfirmNo: '入れ直す',
+  // 振り返りで体重の記録がないとき（E）
+  weightHowTo: '体重は、体調の記録の「体重・メモ」から入れられます。',
   weightFormat: '体重は「3.45」のように、数字で入れてくださいね。',
 };
