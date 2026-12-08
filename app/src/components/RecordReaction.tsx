@@ -19,7 +19,7 @@ export function RecordReaction({ fur, width = 64 }: { fur: FurColor; width?: num
       Animated.timing(swing, { toValue: -1, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
       Animated.timing(swing, { toValue: 0, duration: 450, easing: Easing.in(Easing.quad), useNativeDriver: true }),
     ]).start();
-    const t = setTimeout(() => setSquint(false), 2400);
+    const t = setTimeout(() => setSquint(false), 1600);
     return () => clearTimeout(t);
   }, [swing]);
   const rotate = swing.interpolate({ inputRange: [-1, 1], outputRange: ['-16deg', '16deg'] });

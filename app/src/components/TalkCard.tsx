@@ -21,6 +21,9 @@ export function TalkCard({ catId, onSaved }: { catId: string; onSaved: () => voi
   const quiet = useQuiet();
   // 質問が変わるたびに、ゆっくり（0.7 秒）浮かび上がる
   const fade = useRef(new Animated.Value(0)).current;
+  // 次の質問までの待ち（0.9 秒）。続けて押したときは1回だけ進む。画面を離れたら取り消す
+  const nextTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(nextTimer.current), []);
   useEffect(() => {
     fade.setValue(quiet ? 1 : 0);
     if (!quiet) Animated.timing(fade, { toValue: 1, duration: 700, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
@@ -34,7 +37,10 @@ export function TalkCard({ catId, onSaved }: { catId: string; onSaved: () => voi
     update((x) => upsertCondition(x, catId, date, patch));
     onSaved();
     // 選んだ答えを少し見せてから、次の質問へ（ゆっくり）
-    if (next) setTimeout(() => setI(i + 1), 900);
+    if (next) {
+      clearTimeout(nextTimer.current);
+      nextTimer.current = setTimeout(() => setI((n) => n + 1), 900);
+    }
   };
 
   return (

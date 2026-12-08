@@ -85,27 +85,49 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
   const [done, setDone] = useState(false);
   const pos = useRef(new Animated.ValueXY({ x: SPOTS[idle].x, y: SPOTS[idle].y })).current;
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // 歩くあいだの足の運び（setInterval）と、いま実際に着いている場所
+  const walkIv = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const arrived = useRef<SpotKey | undefined>(idle);
+  useEffect(
+    () => () => {
+      timers.current.forEach(clearTimeout);
+      if (walkIv.current) clearInterval(walkIv.current);
+      pos.stopAnimation();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
   const later = (f: () => void, ms: number) => timers.current.push(setTimeout(f, ms));
 
   const walkTo = (key: SpotKey) => {
     if (key === spot) return;
     const t = SPOTS[key];
-    const from = SPOTS[spot];
+    // 歩いている途中で別の物を押したときは、今いる場所から向きを変えて歩き直す
+    let cur = SPOTS[spot].x;
+    pos.stopAnimation((v) => {
+      cur = v.x;
+    });
+    if (walkIv.current) clearInterval(walkIv.current);
     setSpot(key);
-    setFlip(t.x < from.x);
+    setFlip(t.x < cur);
     setScale(1);
-    // 棚の上からは、まず棚の下の床に降りてから歩く
-    if (from.y < 150) pos.setValue({ x: from.x, y: 200 });
+    // 棚の上に着いているときだけ、まず棚の下の床に降りてから歩く
+    const from = arrived.current ? SPOTS[arrived.current] : undefined;
+    if (from && from.y < 150) pos.setValue({ x: from.x, y: 200 });
+    arrived.current = undefined;
     let i = 0;
     setPose(WALK[0]);
     const iv = setInterval(() => {
       i = (i + 1) % WALK.length;
       setPose(WALK[i]);
     }, 400);
+    walkIv.current = iv;
     // 歩く速さは、ゆっくり（落ち着いて入力できるように）
-    Animated.timing(pos, { toValue: { x: t.x, y: t.y }, duration: 3000, easing: Easing.inOut(Easing.quad), useNativeDriver: false }).start(() => {
+    Animated.timing(pos, { toValue: { x: t.x, y: t.y }, duration: 3000, easing: Easing.inOut(Easing.quad), useNativeDriver: false }).start(({ finished }) => {
+      // 途中で止めたとき（別の場所へ歩き直したとき）は、着いたときの姿にしない
+      if (!finished) return;
       clearInterval(iv);
+      arrived.current = key;
       setFlip(false);
       setPose(t.pose);
       setScale(t.s);
@@ -164,7 +186,7 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
     onSaved();
     setDone(true);
     setSquint(true);
-    later(() => setSquint(false), 2400);
+    later(() => setSquint(false), 1600);
     later(() => setDone(false), 4000);
   };
 

@@ -24,6 +24,9 @@ export function AnswerSheet({ kind, catId, onClose, onSaved, onOpenCards }: { ki
   // 出し入れは、ゆっくり（下から 0.6 秒で上がり、0.45 秒で下がる）。控えめにする設定では動かさない
   const [shown, setShown] = useState<SheetKind>();
   const anim = useRef(new Animated.Value(0)).current;
+  // 「選んだ答えを見せてから閉じる」の待ち。先に閉じたとき・画面を離れたときは取り消す
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
   useEffect(() => {
     if (kind) {
       setShown(kind);
@@ -32,6 +35,8 @@ export function AnswerSheet({ kind, catId, onClose, onSaved, onOpenCards }: { ki
     }
   }, [kind, quiet, anim]);
   const close = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = undefined;
     if (quiet) {
       anim.setValue(0);
       setShown(undefined);
@@ -47,7 +52,10 @@ export function AnswerSheet({ kind, catId, onClose, onSaved, onOpenCards }: { ki
     update((x) => upsertCondition(x, catId, date, patch));
     if (Object.values(patch).some((v) => v !== undefined)) onSaved();
     // 選んだ答えを少し見せてから閉じる
-    if (closeAfter) setTimeout(close, quiet ? 0 : 700);
+    if (closeAfter) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = setTimeout(close, quiet ? 0 : 700);
+    }
   };
   const k2 = shown;
   const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [420, 0] });
