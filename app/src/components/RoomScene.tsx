@@ -83,6 +83,11 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
   const [tail, setTail] = useState(0);
   const [sheet, setSheet] = useState<SheetKind>();
   const [done, setDone] = useState(false);
+  // 小さなお知らせは 0.4 秒で薄く出て、0.4 秒で薄く消える（§9-5 C）
+  const doneFade = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(doneFade, { toValue: done ? 1 : 0, duration: 400, easing: Easing.inOut(Easing.quad), useNativeDriver: true }).start();
+  }, [done, doneFade]);
   const pos = useRef(new Animated.ValueXY({ x: SPOTS[idle].x, y: SPOTS[idle].y })).current;
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   // 歩くあいだの足の運び（setInterval）と、いま実際に着いている場所
@@ -99,13 +104,16 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
   );
   const later = (f: () => void, ms: number) => timers.current.push(setTimeout(f, ms));
 
-  const walkTo = (key: SpotKey) => {
-    if (key === spot) return;
+  /** 歩き始めて、着くまでの時間（ミリ秒）を返す。歩かないときは 0 */
+  const walkTo = (key: SpotKey): number => {
+    if (key === spot) return 0;
     const t = SPOTS[key];
     // 歩いている途中で別の物を押したときは、今いる場所から向きを変えて歩き直す
     let cur = SPOTS[spot].x;
+    let curY = SPOTS[spot].y;
     pos.stopAnimation((v) => {
       cur = v.x;
+      curY = v.y;
     });
     if (walkIv.current) clearInterval(walkIv.current);
     setSpot(key);
@@ -122,8 +130,10 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
       setPose(WALK[i]);
     }, 400);
     walkIv.current = iv;
-    // 歩く速さは、ゆっくり（落ち着いて入力できるように）
-    Animated.timing(pos, { toValue: { x: t.x, y: t.y }, duration: 3000, easing: Easing.inOut(Easing.quad), useNativeDriver: false }).start(({ finished }) => {
+    // 歩く時間は距離に合わせる：部屋の端から端で 3.0 秒、近くても 1.6 秒より速くしない（ui_style_guide §9-5 A）
+    const dist = Math.hypot(t.x - cur, t.y - curY);
+    const duration = Math.round(Math.min(3000, Math.max(1600, (dist / 360) * 3000)));
+    Animated.timing(pos, { toValue: { x: t.x, y: t.y }, duration, easing: Easing.inOut(Easing.quad), useNativeDriver: false }).start(({ finished }) => {
       // 途中で止めたとき（別の場所へ歩き直したとき）は、着いたときの姿にしない
       if (!finished) return;
       clearInterval(iv);
@@ -132,6 +142,7 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
       setPose(t.pose);
       setScale(t.s);
     });
+    return duration;
   };
 
   // なでる：指でこすると、いつも同じ穏やかな反応
@@ -179,8 +190,10 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
   );
 
   const open = (kind: SheetKind, where?: SpotKey) => {
-    if (where) walkTo(where);
-    setSheet(kind);
+    // 猫が着いてからシートを上げる。ただし押してから 1.6 秒たったら、着いていなくても上げる（§9-5 B）
+    const d = where ? walkTo(where) : 0;
+    if (d > 0) later(() => setSheet(kind), Math.min(d, 1600));
+    else setSheet(kind);
   };
   const saved = () => {
     onSaved();
@@ -247,7 +260,9 @@ export function RoomScene({ catId, catName, fur, onOpenCards, onSaved, feel }: {
           </>
         ) : null}
       </View>
-      <T small sub style={{ textAlign: 'center', marginTop: 6, minHeight: 22 }}>{done ? TEXT.saved : ' '}</T>
+      <Animated.View style={{ opacity: doneFade }}>
+        <T small sub style={{ textAlign: 'center', marginTop: 6, minHeight: 22 }}>{done ? TEXT.saved : ' '}</T>
+      </Animated.View>
       <AnswerSheet
         kind={sheet}
         catId={catId}

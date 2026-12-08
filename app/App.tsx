@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { T } from './src/components/ui';
 import { Icon, IconName } from './src/components/Icons';
@@ -81,6 +81,7 @@ function Main() {
     setStack(r.name === 'report' ? [{ name: 'report' }] : [{ name: 'home' }, r.name === 'catProfile' ? { name: 'catProfile', id: r.id } : { name: r.name }]);
   });
   const [toast, setToast] = useState<string>();
+  const toastFade = useRef(new Animated.Value(1)).current;
   const route = stack[stack.length - 1];
   const tab = stack[0].name as Tab;
 
@@ -106,7 +107,16 @@ function Main() {
   useEffect(() => {
     if (toast === TEXT.saved) bell({ enabled: data.settings.soundHaptics, quiet });
     if (!toast) return;
-    const id = setTimeout(() => setToast(undefined), 5000);
+    // 0.4 秒で薄く出て、表示のあと 0.4 秒で薄く消える（§9-5 C）。控えめにする設定では動かさない
+    if (quiet) toastFade.setValue(1);
+    else {
+      toastFade.setValue(0);
+      Animated.timing(toastFade, { toValue: 1, duration: 400, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+    }
+    const id = setTimeout(() => {
+      if (quiet) setToast(undefined);
+      else Animated.timing(toastFade, { toValue: 0, duration: 400, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => setToast(undefined));
+    }, 5000);
     return () => clearTimeout(id);
   }, [toast]);
 
@@ -167,7 +177,7 @@ function Main() {
         {screen}
       </KeyboardAvoidingView>
       {toast ? (
-        <View
+        <Animated.View
           nativeID="toast"
           accessibilityLiveRegion="polite"
           style={{
@@ -182,13 +192,14 @@ function Main() {
             gap: 12,
             marginHorizontal: 20,
             marginBottom: 8,
+            opacity: toastFade,
             ...fixed({ left: 0, right: 0, bottom: 72, maxWidth: 680, marginLeft: 'auto', marginRight: 'auto' }),
           }}
         >
           {/* 記録したときの小さなしぐさ（F-29）。静かな表示・お休み中の猫では出さず、文字だけ */}
           {toast === TEXT.saved && !quiet && !currentCat?.paused ? <RecordReaction fur={data.settings.guideFur} /> : null}
           <Text style={{ fontFamily: fonts.body, color: c.text, fontSize: sizes.body, textAlign: 'center', flexShrink: 1 }}>{toast}</Text>
-        </View>
+        </Animated.View>
       ) : null}
       <View
         nativeID="tabbar"
