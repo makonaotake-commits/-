@@ -1,0 +1,104 @@
+<title>あなたのやること</title>
+<meta name="claude:search" content="アプリ公開までに運営者がやることのチェックリスト。急ぐもの、日付が決まっているもの、公開までに必要なものの3つに分かれ、項目ごとにチェックして進み具合を残せる。締め切りと手順のファイルの場所も添えてある。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm
+   IDEA 冷蔵庫に貼る、手書きのやることメモ
+   PICTURE 進み具合の大きなメーター（済んだ数／全体）と、3つの区分の帯
+   COLOUR cream ground, cocoa ink, honey accent, sage for done
+   TYPE Zen Maru Gothic + Noto Sans JP
+   LAYOUT title + meter on top, then three sections as one column of tickable rows */
+:root{color-scheme:light dark;--bg:light-dark(#fbf5ea,#1f1a14);--card:light-dark(#fffdf8,#2a231b);--ink:light-dark(#3d2f22,#f2e8d8);--sub:light-dark(#7a6a58,#b9a990);--line:light-dark(#e8dcc8,#3d3326);--honey:light-dark(#b07a2e,#e2b36a);--red:light-dark(#b4462c,#e98a6f);--sage:light-dark(#5e7a55,#9cbf8f);--tint:light-dark(#f4e6cc,#3a2e20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font:700 clamp(30px,5vw,44px)/1.1 "Zen Maru Gothic",sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+.lead{color:var(--sub);margin:0 0 20px}
+.meter{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:28px}
+.big{font:700 44px/1 "Zen Maru Gothic",sans-serif;white-space:nowrap}
+.big small{font-size:18px;color:var(--sub)}
+.bar{height:14px;border-radius:7px;background:var(--tint);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sage);width:0;transition:width .6s ease}
+.note{font-size:13px;color:var(--sub);margin-top:6px}
+section{margin-bottom:28px}
+h2{font:700 22px/1.3 "Zen Maru Gothic",sans-serif;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+h2 .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.why{color:var(--sub);font-size:14px;margin:0 0 12px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li label{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}
+li input{appearance:none;width:26px;height:26px;border:2px solid var(--honey);border-radius:8px;margin:2px 0 0;display:grid;place-items:center;cursor:pointer}
+li input:checked{background:var(--sage);border-color:var(--sage)}
+li input:checked::after{content:"";width:7px;height:13px;border:solid var(--card);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+li input:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+.t{font-weight:600}
+.d{font-size:14px;color:var(--sub);margin-top:2px;overflow-wrap:anywhere}
+.due{font-size:13px;font-weight:600;white-space:nowrap;padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--ink)}
+li.done .t{text-decoration:line-through;color:var(--sub)}
+li.done label{background:transparent}
+.status{font-size:13px;color:var(--sub);min-height:1.4em}
+@media(max-width:520px){li label{grid-template-columns:28px 1fr}.due{grid-column:2;justify-self:start}.big{font-size:36px}}
+</style>
+
+<div class="wrap">
+  <h1>あなたのやること</h1>
+  <p class="lead">アプリと Instagram を公開するまでに、あなたにしかできないこと。終わったらチェックを入れてください。ボンベイがここを見て、猫たちに伝えます。</p>
+  <div class="meter">
+    <div class="big" id="count">0<small> / 0</small></div>
+    <div><div class="bar"><i id="fill"></i></div><div class="note" id="status">読み込み中…</div></div>
+  </div>
+  <div id="list"></div>
+</div>
+
+<script>
+{
+const G=[
+ {id:"urgent",title:"いちばん急ぐもの",why:"これがないと、実機での確認とストアへの申請が止まったままです。",color:"var(--red)",items:[
+  ["acct","開発者アカウントを登録する（Apple・Google・Expo）","個人名義・運営用の新しいアカウントで。手順は docs/ops/dev_account_guide.md。費用と条件は登録の直前に公式ページで確認。","今週"],
+  ["mail","運営用のメールアドレスを作る","アカウント登録と、アプリ・Instagram の「誤りのご指摘の窓口」に使います。","今週"]]},
+ {id:"dated",title:"日付が決まっているもの（Instagram）",why:"前日の朝9時10分ごろ、ボンベイがチャットでお知らせします。読み直しは承認とは別の日に。",color:"var(--honey)",items:[
+  ["ig1","固定投稿を承認する","posts/2026-12-11_hello-our-promise.md（公開は 12/18）","12/12"],
+  ["ig2","固定投稿を読み直す・実名の書き方をスコティに伝える","固定投稿が 12/18 に出せないと、ほかの投稿もすべて止まります。","12/16"],
+  ["ig3","「年末年始の休診」を承認する","","12/16"],
+  ["ig4","「年末年始の休診」を読み直す・「ねぎらい」を承認する","間に合わなければ見送り。","12/20"],
+  ["ig5","「冬の飲水」を読み直す","間に合わなければ1月へ。","12/22"],
+  ["ig6","「ねぎらい」を読み直す","間に合わなければ見送り。","12/27"],
+  ["ig7","「診断直後」を読み直す","","1/5"],
+  ["ig8","「AIM」を読み直す","","1/8"]]},
+ {id:"launch",title:"公開までに必要なもの",why:"1月中ごろまでに。",color:"var(--sage)",items:[
+  ["testers","Google Play のテスター12人に声をかける","知人・家族・猫仲間に。11週目ごろ（1月中旬）から14日間続けて参加してもらいます。","1月中旬"],
+  ["tm","アプリ名「ねこと、ゆっくり」の商標を確かめる","J-PlatPat で称呼検索、または弁理士に相談。区分は第9類・第42類・第44類が目安。",""],
+  ["igname","Instagram のアカウント名 @nekoto_yukkuri_app が空いているか確かめる","",""],
+  ["vet","獣医師として仮の値を決める","補液の上限、体重グラフの幅、注射の部位、時間帯、体調の言葉、「あとで」で延ばす分数。試作を触りながら。",""]]}
+];
+const total=G.reduce((n,g)=>n+g.items.length,0);
+let done={},db=null,ref=null,timer=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const list=document.getElementById("list"),statusEl=document.getElementById("status");
+function render(){
+  list.innerHTML=G.map(g=>`<section><h2><span class="dot" style="background:${g.color}"></span>${esc(g.title)}</h2><p class="why">${esc(g.why)}</p><ul>${g.items.map(([id,t,d,due])=>`<li class="${done[id]?"done":""}"><label><input type="checkbox" id="c-${id}" data-id="${id}" ${done[id]?"checked":""}><div><div class="t">${esc(t)}</div>${d?`<div class="d">${esc(d)}</div>`:""}</div>${due?`<span class="due">${esc(due)}</span>`:"<span></span>"}</label></li>`).join("")}</ul></section>`).join("");
+  const n=Object.values(done).filter(Boolean).length;
+  document.getElementById("count").innerHTML=`${n}<small> / ${total}</small>`;
+  document.getElementById("fill").style.width=(n/total*100)+"%";
+}
+list.addEventListener("change",async e=>{
+  const id=e.target.dataset.id;if(!id)return;
+  done={...done,[id]:e.target.checked};render();
+  if(!ref){statusEl.textContent="この画面では保存できません（チェックは開いている間だけ残ります）";return}
+  try{await ref.set({done,updatedAt:new Date().toISOString()});statusEl.textContent="保存しました。ボンベイが確認できます。"}
+  catch(err){statusEl.textContent="保存できませんでした。もう一度チェックしてみてください。"}
+});
+render();
+timer=setTimeout(()=>{statusEl.textContent="保存の準備ができませんでした（チェックは開いている間だけ残ります）"},10000);
+(async()=>{
+  try{
+    db=await claude.use("db");
+    if(!db){clearTimeout(timer);statusEl.textContent="この画面では保存できません（チェックは開いている間だけ残ります）";return}
+    ref=db.doc("checklist/state");
+    ref.onSnapshot(snap=>{clearTimeout(timer);const v=snap&&snap.exists?snap.data():null;if(v&&v.done)done=v.done;statusEl.textContent="チェックは自動で保存されます。";render()},()=>{clearTimeout(timer);statusEl.textContent="保存の準備ができませんでした"});
+  }catch(e){clearTimeout(timer);statusEl.textContent="この画面では保存できません"}
+})();
+}
+</script>
