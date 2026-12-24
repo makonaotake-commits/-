@@ -80,7 +80,8 @@
 
 ## 出典
 - ISFM Consensus Guidelines on the Diagnosis and Management of Feline Chronic Kidney Disease（Sparkes AH ほか, Journal of Feline Medicine and Surgery, 2016）— 水を飲みやすくする工夫（飲み場・器・新鮮な水など）の根拠として使う予定。**要確認：該当する箇所を原典で確認する**
-- IRIS Treatment Recommendations for CKD in Cats（iris-kidney.com）— 新鮮な水をいつでも飲めるようにしておくことの根拠として使う予定。**要確認：最新版の該当箇所**
+  - 2026-12-24：出版社のサイトと PubMed Central のどちらも、自動アクセスを止める確認画面が出て開けませんでした（ネットワーク設定ではなく、サイト側の制限）。3枚目（飲み場を増やす）・4枚目（器をいろいろ試す）の根拠になる箇所は、**監修獣医師（ユーザー）が論文を開いて確かめる**か、確認できなければ2枚とも「好みは猫さんそれぞれです。試してみる例です」という一般的な書き方にとどめます。
+- IRIS Treatment Recommendations for CKD in Cats（2026 年版 PDF、https://www.iris-kidney.com/iris-guidelines-1 から）— ステージ1〜の各段階で「新鮮な水をいつでも飲めるようにしておく（have fresh water available at all times for drinking）」と書かれていることを確認。5枚目「いつも新鮮なお水を」の根拠。**確認済み（2026-12-24、スコティ）**
 - 参考（メーカーの資料なので、根拠の主軸にはしない）：Purina Institute「CKD の猫の水分維持」（トレンドレポート §7）
 
 ## ロシアンに見てほしい点

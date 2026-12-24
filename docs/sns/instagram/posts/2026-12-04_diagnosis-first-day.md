@@ -80,6 +80,7 @@
 
 ## 出典
 - ISFM Consensus Guidelines on the Diagnosis and Management of Feline Chronic Kidney Disease（Sparkes AH ほか, Journal of Feline Medicine and Surgery, 2016）— 「シニア猫によく見られる」の根拠として使う予定。**要確認：該当箇所を原典で確認する**（ロシアン D-3）
+  - 2026-12-24：出版社のサイトと PubMed Central がサイト側の確認画面で開けませんでした。3枚目「シニア猫によく見られる病気のひとつ」の根拠は、**ユーザーが論文で確かめる**か、確認できなければ IRIS の飼い主向けページなど、ほかの一次情報に差し替えます。
 - IRIS（International Renal Interest Society）：IRIS Staging System（https://www.iris-kidney.com/iris-staging-system）— ステージ分類があること、分類は状態が安定した CKD に使うものであることの紹介に使う。**確認済み（2026-12-18、スコティ）**
 - 質問リストは一般的な診察の準備としてスコティが作成したもの。医学的な主張は含まない（監修獣医師に内容を確認してもらう）
 
