@@ -51,3 +51,4 @@
 - [点検で見つかったこと 確認シート](ux_fix.html)（[公開ページ](https://claude.ai/artifact/5JU1YNEFx6dmiZHmjWapXK)）
 - [体重の幅とバックアップ 確認シート](q19w_q43.html)（[公開ページ](https://claude.ai/artifact/9g9AdmpA4bWhzQDYNfRGZ7)）
 - [あなたのやること チェックリスト](todo.html)（[公開ページ](https://claude.ai/artifact/Dt144FDhda6QkcmrY5sPtn)）
+- [ISFM の出典の扱い 確認シート](isfm_source.html)（[ページ](https://claude.ai/artifact/3RPJZGaRtE3DqoJmZXD4Kg)）
