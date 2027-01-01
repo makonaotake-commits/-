@@ -6,8 +6,10 @@
   "scripts": {
     "start": "expo start",
     "web": "expo start --web",
-    "build:web": "expo export --platform web && python3 scripts/web-fonts.py && node scripts/inline-web.js",
-    "typecheck": "tsc --noEmit"
+    "build:web": "EXPO_OFFLINE=1 expo export --platform web && python3 scripts/web-fonts.py && node scripts/inline-web.js",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node tests/e2e/run.js"
   },
   "dependencies": {
     "@expo-google-fonts/biz-udpgothic": "^0.4.2",

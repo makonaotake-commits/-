@@ -1,6 +1,7 @@
 // バックアップファイルの形（F-09。機種変更・故障に備える）。全記録と設定を1つの JSON にまとめる。
 // 運営者のサーバーには送らない。保存先は飼い主さんが OS の共有・保存の画面で選ぶ（NFR-PRV-20）。
 // 第1弾はパスワード（暗号化）を付けない（Q-43 決定 2026-12-09）。
+import { migrateData } from '../data/migrate';
 import { Data, emptyData } from '../data/store';
 
 export const BACKUP_APP = 'nekotoyukkuri';
@@ -36,14 +37,8 @@ export function parseBackup(text: string): ParseResult {
   if (!arr(d.cats) || !arr(d.conditions) || !arr(d.fluids) || !arr(d.medRecords) || !arr(d.meds)) {
     return { ok: false, reason: 'ファイルの中身が足りないため、読み込めませんでした。' };
   }
-  // 足りない項目は、今の形の初期値で補う（古い形式のファイルでも読めるように）
-  const data: Data = {
-    ...emptyData,
-    ...(d as Data),
-    settings: { ...emptyData.settings, ...(d.settings ?? {}) },
-    usage: { ...emptyData.usage, ...(d.usage ?? {}) },
-    notices: d.notices ?? emptyData.notices,
-  };
+  // 古い形のファイルでも、今の形に移し替えて読む（端末の保存データと同じ移し替え）
+  const data: Data = migrateData(d, emptyData);
   const records = data.conditions.length + data.fluids.length + data.medRecords.length;
   return { ok: true, data, exportedAt: f.exportedAt ?? '', cats: data.cats.length, records };
 }

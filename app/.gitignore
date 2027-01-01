@@ -3,3 +3,4 @@ node_modules/
 dist/
 web-build/
 *.log
+tests/e2e/shots/

@@ -88,4 +88,6 @@ npm install
 npm run web        # 手元で開く
 npm run build:web  # dist/prototype.html（1ファイル）を作る。pip install fonttools brotli が必要
 npm run typecheck
+npm run test:unit   # 単体テスト（保存データの移し替えなど）
+npm run test:e2e    # 画面テスト（build:web のあと。Playwright と Chromium が必要。画面写真は tests/e2e/shots/）
 ```

@@ -1,6 +1,7 @@
 // 記録の保存（端末内。Web 版ではブラウザ内）。外部には送りません。
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Notices } from './notices';
+import { DATA_VERSION, migrateData } from './migrate';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 export type Level3 = 'less' | 'usual' | 'more';
@@ -127,6 +128,8 @@ export type Data = {
   usage: Usage;
   /** 記録のお知らせ（F-27）。初期値オフ・条件なし */
   notices: Notices;
+  /** 保存データの形の版（data/migrate.ts） */
+  version?: number;
 };
 
 export type FurColor = 'white' | 'tabby' | 'black' | 'calico' | 'brown' | 'gray';
@@ -197,6 +200,7 @@ const EMPTY: Data = {
   settings: DEFAULT_SETTINGS,
   usage: { reportOpens: [] },
   notices: { enabled: false, conditions: [] },
+  version: DATA_VERSION,
 };
 
 const KEY = 'nyan-kidney-prototype:v1';
@@ -249,8 +253,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.getItem(KEY)
       .then((raw) => {
         if (raw) {
-          const saved = JSON.parse(raw) as Partial<Data>;
-          const parsed = { ...EMPTY, ...saved, settings: { ...DEFAULT_SETTINGS, ...(saved.settings ?? {}) }, usage: { ...EMPTY.usage, ...(saved.usage ?? {}) }, notices: saved.notices ?? EMPTY.notices };
+          let saved: unknown;
+          try {
+            saved = JSON.parse(raw);
+          } catch {
+            // 読めない保存データは消さずに別の場所へ写しておく（上書きして記録を失わないように）
+            AsyncStorage.setItem(KEY + ':unreadable:' + Date.now(), raw).catch(() => {});
+            setSaveFailed(true);
+            return;
+          }
+          // 古い形の保存データも、今の形に移し替えて読む
+          const parsed = migrateData(saved, EMPTY);
           setData(parsed);
           setSelectedCatId(parsed.cats.find((c) => !c.archived)?.id);
         }
@@ -265,7 +278,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       first.current = false;
       return;
     }
-    AsyncStorage.setItem(KEY, JSON.stringify(data))
+    AsyncStorage.setItem(KEY, JSON.stringify({ ...data, version: DATA_VERSION }))
       .then(() => setSaveFailed(false))
       .catch(() => setSaveFailed(true));
   }, [data, loaded]);
