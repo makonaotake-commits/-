@@ -329,6 +329,7 @@ export function SettingsScreen({ go, openSection }: { go: (r: Route) => void; op
         {CONTACT_EMAIL ? (
           <>
             {/* アドレスは文字でも見せる（長押しでコピーできる）。メールのアプリが開けないときにも困らないように */}
+            {/* mailto にはアドレスだけを渡す。件名・本文に記録や猫さんの名前を自動で入れない（ロシアン 2027-01-01） */}
             <Text selectable style={{ fontFamily: fonts.bodyBold, fontSize: sizes.body, color: colors.text, marginTop: 4 }}>{CONTACT_EMAIL}</Text>
             <Button kind="quiet" label={ABOUT_TEXT.contactWrite} onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`).catch(() => {})} style={{ alignSelf: 'flex-start' }} />
           </>
