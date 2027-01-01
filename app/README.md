@@ -87,6 +87,7 @@ React Native ＋ Expo（TypeScript）。今は「タップできる試作」の�
 npm install
 npm run web        # 手元で開く
 npm run build:web  # dist/prototype.html（1ファイル）を作る。pip install fonttools brotli が必要
+node scripts/wrap-artifact.js  # 公開用の1つの HTML 文書 dist/index.html にする
 npm run typecheck
 npm run test:unit   # 単体テスト（保存データの移し替えなど）
 npm run test:e2e    # 画面テスト（build:web のあと。Playwright と Chromium が必要。画面写真は tests/e2e/shots/）
