@@ -311,4 +311,4 @@ Q-30 記録のお知らせ：この案でよい、プッシュは条件ごとに
 - お知らせを年明けの締め切りで予約（ユーザー依頼、12/24）：1/3・1/5・1/9・1/12・1/16 の朝 9:10。古い年末のお知らせ（12/26・1/4・1/7 の旧内容）は取り消し
 
 ## 運営用メールアドレス（ユーザー、2026-12-28）
-- **nekoto.yukkuri.app@gmail.com** で作る（Instagram @nekoto_yukkuri_app・Bundle ID jp.nekotoyukkuri.app とそろえる）。作成できたらアプリ・Instagram の窓口の仮置きを差し替え、このアドレスで Apple アカウント → Apple Developer Program（個人）に登録
+- **nekoto.yukkuri.app@gmail.com** で作成済み（2027-01-01）（Instagram @nekoto_yukkuri_app・Bundle ID jp.nekotoyukkuri.app とそろえる）。作成できたらアプリ・Instagram の窓口の仮置きを差し替え、このアドレスで Apple アカウント → Apple Developer Program（個人）に登録
