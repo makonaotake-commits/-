@@ -24,6 +24,8 @@ function validTime(t: string) {
 
 export function SettingsScreen({ go, openSection }: { go: (r: Route) => void; openSection?: string }) {
   const { data, update, replaceAll, restoreAll } = useStore();
+  const colors = useColors();
+  const sizes = useSizes();
   // バックアップ（F-09）：読み込む前に、置き換えてよいかを確かめる
   const [restoring, setRestoring] = useState<{ data: Data; cats: number; records: number }>();
   const [backupMsg, setBackupMsg] = useState<string>();
@@ -325,7 +327,11 @@ export function SettingsScreen({ go, openSection }: { go: (r: Route) => void; op
         <T bold style={{ marginTop: 12 }}>{ABOUT_TEXT.contactTitle}</T>
         <T small>{ABOUT_TEXT.contact}</T>
         {CONTACT_EMAIL ? (
-          <Button kind="quiet" label={CONTACT_EMAIL} onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)} style={{ alignSelf: 'flex-start' }} />
+          <>
+            {/* アドレスは文字でも見せる（長押しでコピーできる）。メールのアプリが開けないときにも困らないように */}
+            <Text selectable style={{ fontFamily: fonts.bodyBold, fontSize: sizes.body, color: colors.text, marginTop: 4 }}>{CONTACT_EMAIL}</Text>
+            <Button kind="quiet" label={ABOUT_TEXT.contactWrite} onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`).catch(() => {})} style={{ alignSelf: 'flex-start' }} />
+          </>
         ) : (
           <T small sub>{ABOUT_TEXT.contactPending}</T>
         )}

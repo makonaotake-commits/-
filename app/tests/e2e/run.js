@@ -175,6 +175,21 @@ async function tab(p, name) {
     await p.context().close();
   }
 
+  // このアプリについて：窓口のメールを文字でも見せる・近くに緊急時の案内
+  {
+    const p = await open(browser);
+    await withSample(p);
+    await tab(p, '設定');
+    await p.getByText('このアプリについて', { exact: true }).click();
+    await p.waitForTimeout(300);
+    check('窓口：メールアドレスを文字で見せる', (await p.getByText('nekoto.yukkuri.app@gmail.com', { exact: true }).count()) === 1);
+    check('窓口：メールを書くボタン', (await p.getByText('メールを書く', { exact: true }).count()) === 1);
+    check('窓口：緊急時の案内', (await p.getByText('急ぐときは、かかりつけの動物病院へ。', { exact: true }).count()) === 1);
+    await p.getByText('内容の誤りのご指摘', { exact: true }).scrollIntoViewIfNeeded();
+    await p.screenshot({ path: path.join(SHOTS, 'about.png') });
+    await p.context().close();
+  }
+
   // 演出を控えめにする → 部屋を出さない（EX-4）
   {
     const p = await open(browser);
